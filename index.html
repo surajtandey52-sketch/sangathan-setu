@@ -380,6 +380,11 @@ body:not(.demo) .toast{bottom:calc(1rem + env(safe-area-inset-bottom,0px))}
 .d-a{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:.7rem}
 .d-a .btn{min-height:50px;font-size:1.02rem;border-radius:12px}
 .d-a .btn:not(.primary){border:2px solid var(--violet);color:var(--violet)}
+.d-news{margin:0 0 .7rem!important;border-width:2px!important;border-color:var(--violet)!important}
+.d-news .d-nt{display:block;font-size:1.12rem;line-height:1.4}
+.d-news p{margin:.2rem 0 .4rem}
+.d-news .wa{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.d-a>:only-child{grid-column:1/-1}
 .d-c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;margin-top:.7rem}
 .d-h{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.4rem}
 .d-h h2{font-size:1.15rem;margin:0;font-weight:700}
@@ -407,6 +412,26 @@ body.login{background:#0B1F6B;padding-bottom:0}
 .decl{grid-column:1/-1;border:2px solid var(--violet);border-radius:12px;padding:.8rem .95rem;display:flex;flex-direction:column;gap:.7rem}
 .decl h4{margin:0;font-size:1.08rem}
 .decl .ck{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:.65rem;font-weight:600;color:var(--ink);font-size:1rem}
+.wrap[data-tab="work"] section[data-tab="work"]{display:block}
+.regs{display:grid;gap:.7rem;margin:1rem 0}
+.reg{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--violet);border-radius:14px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.15rem}
+.reg b{font-size:1.2rem;color:var(--violet)}.reg span{color:var(--muted)}
+.reg:focus-visible,.d-work:focus-visible,.wk-r:focus-visible,.wk-f button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.d-work{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;width:100%;background:var(--violet-soft);border-radius:14px;padding:.9rem 1rem;margin-top:.7rem}
+.d-work b{font-size:1.1rem;color:var(--violet)}
+.d-n>div{padding:0 .9rem;display:flex;flex-direction:column}.d-n>div+div{border-left:1px solid var(--line)}.d-n small{font-size:1rem;color:var(--muted);font-weight:600}
+.wk-f{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0}
+.wk-f button{all:unset;box-sizing:border-box;cursor:pointer;min-height:42px;padding:0 .8rem;display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--muted);border-radius:21px;font-weight:600;font-size:.93rem}
+.wk-f button[aria-pressed="true"]{background:#0B1F6B;border-color:#0B1F6B;color:#fff}
+.wk{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.wk-r{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem .95rem;display:flex;flex-direction:column;gap:.45rem}
+.wk-h{display:flex;justify-content:space-between;align-items:center;gap:.6rem}.wk-h b{font-size:1.08rem}
+.wk-s{font-size:.82rem;font-weight:700;padding:.15rem .6rem;border-radius:10px;white-space:nowrap}
+.wk-s.on{background:#DDEFE3;color:#14532D}.wk-s.novoter{background:#FBE9B7;color:#4A3500}.wk-s.stuck{background:#FBE1CF;color:#7A3207}.wk-s.nolead{background:#F9DEDC;color:#8A1C14}
+.wk-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.wk-b i{display:block;height:100%;background:#1D5FAE;border-radius:4px}
+.wk-d{color:var(--muted);font-size:.9rem}
+.dp-h{margin:1.2rem 0 .4rem;font-size:1.08rem}
+.dp-r{border-top:1px solid var(--line);padding:.5rem 0;display:flex;flex-direction:column}.dp-r span{color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -940,10 +965,11 @@ async function pendingScreen(email){
   setStatus("");
   let p=null; try{const s=await db.doc("profiles/"+email).get(); if(s.exists) p=s.data()}catch(_){}
   myProfile=p;
-  app.innerHTML=`<div class="notice auth"><h2>${p?(p.status==="rejected"?"अनुरोध अस्वीकार हुआ":"मंज़ूरी का इंतज़ार"):"साइन अप पूरा करें"}</h2>
-    <p>${p?(p.status==="rejected"?"आपका अनुरोध अस्वीकार हुआ है। जानकारी ठीक करके फिर भेजें।":`आपका अनुरोध <b>${esc(p.where||"")}</b> के एडमिन के पास है। मंज़ूरी मिलते ही ऐप खुल जाएगा और आपका नेता ID बन जाएगा।`):"अपना नाम, पद और क्षेत्र भरकर अनुरोध भेजें।"}</p>
-    <div class="row"><button class="btn primary" id="pForm">${p?"जानकारी बदलें":"साइन अप फ़ॉर्म भरें"}</button><button class="btn" id="pAgain">फिर देखें</button><button class="btn ghost" id="pOut">लॉग आउट</button></div></div>`;
-  $("#pForm").onclick=()=>signupDialog();
+  app.innerHTML=`<div class="notice auth"><h2>${p?(p.status==="rejected"?"अनुरोध अस्वीकार हुआ":"मंज़ूरी का इंतज़ार"):"पंजीकरण करें"}</h2>
+    <p>${p?(p.status==="rejected"?"आपका अनुरोध अस्वीकार हुआ है। जानकारी ठीक करके फिर भेजें।":`आपका अनुरोध <b>${esc(p.where||"")}</b> के एडमिन के पास है। मंज़ूरी मिलते ही ऐप खुल जाएगा और आपका नेता ID बन जाएगा।`):"नीचे से चुनें कि आप किस रूप में जुड़ रहे हैं। एडमिन की मंज़ूरी के बाद ऐप खुलेगा।"}</p>
+    ${p?"":`<div class="regs"><button type="button" class="reg" id="pLead"><b>नेता पंजीकरण</b><span>पदाधिकारी, जनप्रतिनिधि, अध्यक्ष, प्रभारी</span></button><button type="button" class="reg" id="pMem"><b>कार्यकर्ता पंजीकरण</b><span>बूथ और वार्ड में काम करने वाले साथी</span></button></div>`}
+    <div class="row">${p?'<button class="btn primary" id="pForm">जानकारी बदलें</button>':""}<button class="btn" id="pAgain">फिर देखें</button><button class="btn ghost" id="pOut">लॉग आउट</button></div></div>`;
+  {const on=(id,k)=>{const b=$(id);if(b)b.onclick=()=>signupDialog({kind:k})}; on("#pForm",p&&p.kind||"leader"); on("#pLead","leader"); on("#pMem","member")}
   $("#pAgain").onclick=()=>onUser(firebase.auth().currentUser);
   $("#pOut").onclick=()=>firebase.auth().signOut();
 }
@@ -1081,6 +1107,7 @@ function draw(){
       <div class="head" id="head"></div>
       <div class="tabs" id="tabs" role="tablist"></div>
       <section data-tab="dash"><div id="dash"></div></section>
+      <section data-tab="work"><div id="work"></div></section>
       <section data-tab="report"><div id="report"></div></section>
       <section aria-labelledby="nh" data-tab="notices"><div class="sh"><h2 id="nh">सूचनाएँ<span>Notices</span></h2>
         <div class="actions"><button class="btn primary w" id="sendN">+ सूचना भेजें</button></div></div>
@@ -1095,7 +1122,7 @@ function draw(){
         <div id="voters"></div></section>`:""}
     </div></div>`;
   if(!curTab||!tabsFor(n).some(t=>t[0]===curTab)) curTab=atHome()?"dash":tabsFor(n)[1][0];
-  drawRail(); drawHead(); drawNotices(); drawPosts(); drawKids(); drawVoters(); drawTabs(); drawWelcome(); if(curTab==="report") loadReport(); if(curTab==="dash") loadDash();
+  drawRail(); drawHead(); drawNotices(); drawPosts(); drawKids(); drawVoters(); drawTabs(); drawWelcome(); if(curTab==="report") loadReport(); if(curTab==="work") loadWork(); if(curTab==="dash"||curTab==="leaders") loadDash();
   $("#addPost").onclick=()=>postDialog();
   $("#sendN").onclick=sendNoticeDialog;
   if(T.voters){
@@ -1124,6 +1151,7 @@ function draw(){
 function tabsFor(n){
   const T=TYPES[n.type], t=[["dash","डैशबोर्ड"]];
   if(T.kids||T.wards) t.push(["units",T.wards?"वार्ड":(n.type==="block"?"पंचायतें":n.type==="district"?"इकाइयाँ":n.type==="state"?"जिले":"इकाइयाँ")]);
+  if(T.kids||T.wards) t.push(["work","काम की स्थिति"]);
   t.push(["leaders","नेता"]);
   if(T.voters) t.push(["voters","मतदाता"]);
   t.push(["notices","सूचनाएँ"]);
@@ -1148,12 +1176,12 @@ function drawTabs(){
   const bd=$("#nBadge"); if(bd){bd.hidden=!nn;bd.textContent=nn}
   drawFab();
 }
-function applyTab(){const w=document.querySelector(".wrap"); if(w) w.dataset.tab=curTab; drawTabs(); if(curTab==="report") loadReport(); if(curTab==="dash") loadDash()}
+function applyTab(){const w=document.querySelector(".wrap"); if(w) w.dataset.tab=curTab; drawTabs(); if(curTab==="report") loadReport(); if(curTab==="work") loadWork(); if(curTab==="dash"||curTab==="leaders") loadDash()}
 function drawFab(){
   const f=$("#fab"), n=cur(); if(!f) return;
   if(!n||!canWrite){f.hidden=true;return}
   const T=TYPES[n.type];
-  f.hidden=(curTab==="report")||(curTab==="dash")||(curTab==="units"&&!(T.kids||T.wards));
+  f.hidden=(curTab==="report")||(curTab==="work")||(curTab==="dash")||(curTab==="units"&&!(T.kids||T.wards));
   const lbl={units:T.wards?"वार्ड संख्या":"जोड़ें",leaders:"नेता जोड़ें",voters:"मतदाता जोड़ें",notices:"सूचना भेजें"}[curTab]||"जोड़ें";
   f.setAttribute("aria-label",lbl); f.title=lbl;
   f.onclick=()=>{
@@ -1176,6 +1204,7 @@ function menuDialog(){
   items.push([myIdDialog,"मेरा ID कार्ड",myProfile&&myProfile.status==="approved"?(myProfile.code||""):"साइन अप करके अपना ID पाएँ"]);
   if(!myProfile) items.push([()=>signupDialog(),"साइन अप करें","अपने क्षेत्र से जुड़ें"]);
   if(canApprove()) items.push([()=>{if(!reqLoaded)loadRequests().then(requestsDialog);else requestsDialog()},"नए सदस्य अनुरोध"+(pendingReqs.length?" ("+pendingReqs.length+")":""),"साइन अप करने वालों को मंज़ूरी दें"]);
+  if(canApprove()) items.push([dataDialog,"डेटा प्रबंधन","डेटा कहाँ है, सेव हुआ या नहीं, बैकअप"]);
   if(canApprove()) items.push([auditDialog,"गतिविधि लॉग","किसने कब क्या जोड़ा, बदला या हटाया"]);
   if(!isStandalone()) items.push([installDialog,"फ़ोन में इंस्टॉल करें","Android और iPhone"]);
   items.push([aboutDialog,"ऐप के बारे में","संस्करण "+APP_VERSION+" · संपर्क"]);
@@ -1325,6 +1354,46 @@ function bar(c,tot){
   return `<div class="rp-bar">${seg.map(([k])=>c[k]?`<span class="rb ${k}" style="width:${c[k]*100/tot}%"></span>`:"").join("")}</div>
     <div class="rp-leg">${seg.map(([k,l])=>`<span><i class="rb ${k}"></i>${l} <b>${c[k]||0}</b> (${pct(c[k]||0,tot)}%)</span>`).join("")}</div>`;
 }
+/* ===================== Progress panel: how many people in each area, and where work is pending ===================== */
+let work=null, workF="all"; const workMem={};
+async function kidStats(id,depth){
+  const refs=["stats/"+id].concat(depth<=2?[...Array(SHARDS)].map((_,i)=>"stats/"+id+"__s"+i):[]), A={}; let at=0;
+  (await Promise.all(refs.map(r=>db.doc(r).get()))).forEach(d=>{if(d.exists){const x=d.data(); at=Math.max(at,+x.at||0); deepSum(A,JSON.parse(JSON.stringify(x)))}});
+  const c=cleanStats(A); c.at=at; return c;
+}
+async function loadWork(force){
+  const el=$("#work"); if(!el) return; const n=cur(), P=stack.map(s=>s.id).join("/"), T=TYPES[n.type];
+  if(!T.wards&&kids===null){el.innerHTML='<p class="empty">लोड हो रहा है…</p>';return}
+  const m=workMem[P]; if(!force&&m&&Date.now()-m.t<6e5){work=m;drawWork();return}
+  const list=T.wards?[...Array(Math.min(300,+n.wardCount||0))].map((_,i)=>({id:wardId(n,i+1),name:"वार्ड "+(i+1)+((n.wardNames||{})[i+1]?" · "+n.wardNames[i+1]:""),w:i+1})):(kids||[]).map(k=>({id:k.id,name:k.nameHi||k.name,k}));
+  work={P,t:Date.now(),rows:null}; el.innerHTML='<p class="empty">हर क्षेत्र की गिनती ला रहे हैं…</p>';
+  try{
+    let get;
+    if(USE_STATS&&!demoMode) get=x=>kidStats(x.id,stack.length);
+    else{const [ls,vs]=await Promise.all([rangeQ("codes",P).get(),rangeQ("epics",P).get()]), L=ls.docs.map(d=>d.data()).filter(x=>!x.removed), V=vs.docs.map(d=>d.data());
+      get=async x=>{const f=underP(P+"/"+x.id), v=V.filter(f), l=L.filter(f), A=cleanStats(scanAgg(v,l)); A.at=Math.max(0,...v.concat(l).map(y=>+y.at||0)); return A}}
+    const rows=[];
+    for(let i=0;i<list.length;i+=12) rows.push(...await Promise.all(list.slice(i,i+12).map(async x=>{const A=await get(x), t=Math.max(0,A.t||0), l=Math.max(0,A.lt||0);
+      return Object.assign(x,{t,l,c:Math.max(0,t-((A.lean||{}).u||0)),v:Math.max(0,A.vt||0),f:Math.max(0,A.fam||0),at:A.at||0,st:!l?"nolead":!t?"novoter":A.at&&Date.now()-A.at>14*864e5?"stuck":"on"})})));
+    if(cur()!==n) return; work=workMem[P]={P,t:Date.now(),rows};
+  }catch(e){if(cur()===n){work=null;el.innerHTML=`<p class="empty">${esc(errMsg(e))}</p>`} return}
+  drawWork();
+}
+const WORK_ST={nolead:"नेता नहीं",novoter:"मतदाता नहीं जुड़े",stuck:"14 दिन से रुका",on:"काम चल रहा है"};
+function drawWork(){
+  const el=$("#work"), n=cur(); if(!el||!work||!work.rows) return; const R=work.rows, cnt=k=>R.filter(r=>r.st===k).length, sum=k=>R.reduce((a,r)=>a+r[k],0), pc=(a,b)=>b?Math.round(a/b*100):0;
+  if(!R.length){el.innerHTML='<p class="empty">इस क्षेत्र के नीचे अभी कोई इकाई नहीं है।</p>';return}
+  const max=Math.max(1,...R.map(r=>r.t)), shown=R.filter(r=>workF==="all"||r.st===workF).sort((a,b)=>b.t-a.t||b.l-a.l||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+  el.innerHTML=`<div class="d-n"><div><b>${cnt("on")}<small> / ${R.length}</small></b><span>जगह काम चालू</span></div><div><b>${sum("l")}</b><span>नेता</span></div><div><b>${sum("t")}</b><span>मतदाता</span></div></div>
+    <div class="wk-f">${[["all","सभी",R.length]].concat(Object.entries(WORK_ST).map(([k,l])=>[k,l,cnt(k)])).filter(x=>x[0]==="all"||x[2]).map(([k,l,c])=>`<button type="button" aria-pressed="${workF===k}" data-f="${k}">${l} <b>${c}</b></button>`).join("")}</div>
+    <div class="wk">${shown.map(r=>`<button type="button" class="wk-r" data-i="${esc(r.id)}"><span class="wk-h"><b>${esc(r.name)}</b><span class="wk-s ${r.st}">${WORK_ST[r.st]}</span></span>
+      <span class="wk-b"><i style="width:${r.t/max*100}%"></i></span>
+      <span class="wk-d">${r.l} नेता · ${r.t} मतदाता${r.t?` · संपर्क ${pc(r.c,r.t)}% · सत्यापित ${pc(r.v,r.t)}%`:""}${r.at?` · पिछला काम ${esc(fmtDate(r.at))}`:""}</span></button>`).join("")||'<p class="empty">इस सूची में कोई क्षेत्र नहीं।</p>'}</div>
+    <div class="row" style="margin-top:.8rem"><button class="btn" id="wkR" type="button">ताज़ा करें</button><span class="hint">गिनती ${esc(fmtDate(work.t))} की है।</span></div>`;
+  el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{workF=b.dataset.f;drawWork()});
+  $("#wkR").onclick=()=>loadWork(true);
+  el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{location.hash=work.P+"/"+b.dataset.i});
+}
 /* ===================== Dashboard: the first page after login ===================== */
 /* Counters can be written by any editor, so only plain numbers (and the plain names in bn / crn) are let through. */
 function cleanStats(o,names){
@@ -1350,24 +1419,36 @@ async function loadDash(){
   }catch(e){if(cur()!==n) return; dash={P,A:null,err:errMsg(e)}}
   drawDash();
 }
+/* how many voters stand to one leader's name: the ones they added themselves, or that others credited to their code */
+function leaderCount(p){
+  const A=dash&&dash.P===stack.map(s=>s.id).join("/")&&dash.A; if(!A) return null;
+  const a=p.loginId&&(A.by||{})[safeKey(p.loginId)], c=p.code&&(A.cr||{})[safeKey(p.code)];
+  return Math.max(0,(a&&a.t)||0,(c&&c.t)||0);
+}
 function drawDash(){
+  if(posts) drawPosts();
   const el=$("#dash"), n=cur(); if(!el||!n||!dash) return;
   const T=TYPES[n.type], A=dash.A, num=x=>A?Math.max(0,x||0):"…", tot=A?Math.max(0,A.t||0):0, L=A&&A.lean||{};
   const tabs=tabsFor(n), unit=tabs.find(t=>t[0]==="units"), units=T.wards?(+n.wardCount||0):(kids?kids.length:"…");
   const go=(t,x)=>`data-go="${t}">${x}`;
   const nt=allNotices()[0];
   const near=(T.kids&&kids||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).slice(0,5);
-  el.innerHTML=`<div class="d-n"><button type="button" ${go("report",`<b>${num(A&&A.lt)}</b><span>नेता</span>`)}</button><button type="button" ${go(T.voters?"voters":"report",`<b>${num(A&&A.t)}</b><span>मतदाता</span>`)}</button>${
+  const news=`<div class="d-c d-news"><div class="d-h"><h2>ताज़ा सूचना</h2><button type="button" ${go("notices","सभी सूचनाएँ ›")}</button></div>${nt?`
+      <b class="d-nt">${nt.urgent?'<span class="badge red">ज़रूरी</span> ':""}${esc(nt.title)}</b><p>${esc(String(nt.body||"").slice(0,220))}${String(nt.body||"").length>220?"…":""}</p>
+      <div class="hint">${esc([nt.fromName,nt.unitName].filter(Boolean).join(" · "))} · ${esc(fmtDate(nt.at))} · ${Object.keys(nt.acks||{}).length} ने देखा</div>`:'<p>अभी कोई सूचना नहीं। पार्टी की ख़बर, बैठक या कार्यक्रम यहाँ से सबको भेजें।</p>'}
+      <div class="d-a">${canWrite?'<button class="btn primary" id="dNote" type="button">सूचना भेजें</button>':""}${nt?`<a class="btn wa" href="${esc(waLink(noticeText(nt)))}" target="_blank" rel="noopener">WhatsApp पर भेजें</a>`:""}</div></div>`;
+  el.innerHTML=news+`<div class="d-n"><button type="button" ${go("report",`<b>${num(A&&A.lt)}</b><span>नेता</span>`)}</button><button type="button" ${go(T.voters?"voters":"report",`<b>${num(A&&A.t)}</b><span>मतदाता</span>`)}</button>${
       unit?`<button type="button" ${go("units",`<b>${units}</b><span>${unit[1]}</span>`)}</button>`:`<button type="button" ${go("notices",`<b>${allNotices().length}</b><span>सूचनाएँ</span>`)}</button>`}</div>
     ${dash.err?`<p class="err">${esc(dash.err)}</p>`:""}
-    ${canWrite?`<div class="d-a"><button class="btn primary" id="dLead" type="button">+ नेता जोड़ें</button>${T.voters?'<button class="btn" id="dVoter" type="button">+ मतदाता जोड़ें</button>':'<button class="btn" id="dNote" type="button">सूचना भेजें</button>'}</div>`:""}
+    ${canWrite?`<div class="d-a"><button class="btn" id="dLead" type="button">+ नेता जोड़ें</button>${T.voters?'<button class="btn" id="dVoter" type="button">+ मतदाता जोड़ें</button>':""}</div>`:""}
     <div class="d-c"><div class="d-h"><h2>मतदाताओं का रुझान</h2><button type="button" ${go("report","पूरी रिपोर्ट ›")}</button></div>${
       tot?bar({s:L.s||0,n:L.n||0,o:L.o||0,u:L.u||0},tot):`<p class="empty">${A?"अभी कोई मतदाता दर्ज नहीं है। वार्ड या पंचायत खोलकर मतदाता जोड़ें।":dash.err?"आँकड़े नहीं मिले।":"लोड हो रहा है…"}</p>`}</div>
-    ${near.length?`<div class="d-c"><div class="d-h"><h2>${unit[1]}</h2><button type="button" ${go("units",`सभी ${kids.length} देखें`)}</button></div>${near.map(k=>`<button class="d-r" type="button" data-k="${esc(k.id)}"><span>${esc(k.nameHi||k.name)}</span><small>${esc(TYPES[k.type]?TYPES[k.type].hi:"")} ›</small></button>`).join("")}</div>`:""}
-    <div class="d-c"><div class="d-h"><h2>ताज़ा सूचना</h2><button type="button" ${go("notices","सभी सूचनाएँ ›")}</button></div>${nt?`<b>${esc(nt.title)}</b><div class="hint">${esc(nt.fromName||"")} · ${esc(fmtDate(nt.at))}</div>`:'<p class="empty">अभी कोई सूचना नहीं।</p>'}</div>`;
+    ${T.kids||T.wards?`<button type="button" class="d-c d-work" ${go("work",`<b>काम की स्थिति</b><span>किस क्षेत्र में कितने लोग हैं और कहाँ काम बाकी है ›</span>`)}</button>`:""}
+    ${canApprove()?'<button type="button" class="d-c d-work" id="dData"><b>डेटा प्रबंधन</b><span>डेटा कहाँ सेव है, किसने क्या बदला, और बैकअप ›</span></button>':""}
+    ${near.length?`<div class="d-c"><div class="d-h"><h2>${unit[1]}</h2><button type="button" ${go("units",`सभी ${kids.length} देखें`)}</button></div>${near.map(k=>`<button class="d-r" type="button" data-k="${esc(k.id)}"><span>${esc(k.nameHi||k.name)}</span><small>${esc(TYPES[k.type]?TYPES[k.type].hi:"")} ›</small></button>`).join("")}</div>`:""}`;
   el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{curTab=b.dataset.go;applyTab();window.scrollTo({top:0})});
   el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=kids.find(x=>x.id===b.dataset.k);if(k)navigate(stack.concat(k))});
-  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn}; on("#dLead",()=>postDialog()); on("#dVoter",()=>voterDialog()); on("#dNote",sendNoticeDialog);
+  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn}; on("#dLead",()=>postDialog()); on("#dVoter",()=>voterDialog()); on("#dNote",sendNoticeDialog); on("#dData",dataDialog);
 }
 function renderReport(R){
   const el=$("#report"); if(!el) return;
@@ -1452,14 +1533,14 @@ function drawWelcome(){
 const POST_SUGGEST=["Booth Adhyaksh","Booth Level Agent","Panna Pramukh","Shakti Kendra Prabhari","Mandal Adhyaksh","Sarpanch","Panch","Parshad","Ward Adhyaksh","Karyakarta"];
 function signupDialog(opts){
   opts=opts||{};
-  const p=myProfile||{};
-  openDlg(`<h3>${opts.withAuth?"नया खाता (साइन अप)":"साइन अप · संगठन से जुड़ें"}</h3>
+  const p=myProfile||{}, kind=opts.kind||p.kind||"leader", lead=kind!=="member";
+  openDlg(`<h3>${lead?"नेता पंजीकरण":"कार्यकर्ता पंजीकरण"}</h3>
     <p class="hint" style="margin:-.5rem 0 .8rem">अपना नाम, पद और क्षेत्र भरें। आपके क्षेत्र के एडमिन मंज़ूरी देंगे, फिर आपको नेता ID (जैसे CG-049-0012) मिलेगा।</p>
     <div class="fields">
     <label class="full">पूरा नाम<input id="sgName" value="${esc(p.name||"")}" autocomplete="name"></label>
     <label>मोबाइल<input id="sgPhone" inputmode="tel" value="${esc(p.phone||"")}" autocomplete="tel"></label>
     <label>आपका EPIC (वोटर ID) नं. *<input id="sgEpic" value="${esc(p.epic||"")}" autocapitalize="characters" placeholder="ABC1234567"></label>
-    <label>पद / ज़िम्मेदारी<input id="sgPost" list="sgPosts" value="${esc(p.post||"")}" placeholder="जैसे Booth Adhyaksh"><datalist id="sgPosts">${POST_SUGGEST.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
+    <label>${lead?"पद *":"ज़िम्मेदारी"}<input id="sgPost" list="sgPosts" value="${esc(p.post||"")}" placeholder="जैसे Booth Adhyaksh"><datalist id="sgPosts">${POST_SUGGEST.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
     ${opts.withAuth?`<label>ईमेल<input id="sgEmail" type="email" autocomplete="email"></label><label>पासवर्ड<input id="sgPass" type="password" autocomplete="new-password" placeholder="कम से कम 6 अक्षर"></label>`:""}
     <label>क्षेत्र का प्रकार<select id="sgKind"><option value="r">गाँव (ब्लॉक / ग्राम पंचायत)</option><option value="u">शहर: नगर निगम</option><option value="b">शहर: नगर पालिका / नगर पंचायत</option></select></label>
     <label>जिला<select id="sgD"><option value="">जिला चुनें</option>${MASTER.d.map(([id,n,h])=>`<option value="${id}">${esc(n)} · ${esc(h)}</option>`).join("")}</select></label>
@@ -1477,6 +1558,7 @@ function signupDialog(opts){
     const name=val("sgName"), phone=val("sgPhone"), post=val("sgPost"), ac=val("sgAc");
     if(!name){$("#dErr").textContent="अपना नाम लिखें।";return false}
     if(!/\d{10}/.test(phone.replace(/\D/g,""))){$("#dErr").textContent="10 अंकों का मोबाइल नंबर लिखें।";return false}
+    if(lead&&!post){$("#dErr").textContent="अपना पद लिखें, जैसे Block Adhyaksh।";return false}
     if(ac===""){$("#dErr").textContent="अपनी विधानसभा चुनें।";return false}
     const sgEpic=epicKey(val("sgEpic")); if(!epicOk(sgEpic)){$("#dErr").textContent="अपना सही EPIC (वोटर ID) नंबर लिखें: 3 अक्षर + 7 अंक। इससे पता चलता है कि आप असली मतदाता हैं।";return false}
     if(!phoneOk(phone)){$("#dErr").textContent="सही 10 अंकों का मोबाइल नंबर लिखें।";return false}
@@ -1486,14 +1568,14 @@ function signupDialog(opts){
     if(opts.withAuth){
       const em=val("sgEmail").toLowerCase(), pw=$("#sgPass").value;
       const c=await firebase.auth().createUserWithEmailAndPassword(em,pw);
-      const prof=Object.assign({key:em,name,phone:normPhone(phone),epic:sgEpic,post,ac:+ac,status:"pending",pledgeAt:Date.now(),termsV:TERMS_V,at:Date.now()},area);
+      const prof=Object.assign({key:em,name,phone:normPhone(phone),epic:sgEpic,post,kind,ac:+ac,status:"pending",pledgeAt:Date.now(),termsV:TERMS_V,at:Date.now()},area);
       await db.doc("profiles/"+em).set(prof); myProfile=prof;
       try{await c.user.sendEmailVerification()}catch(_){}
       toast("खाता बन गया। ईमेल में आया लिंक खोलकर पुष्टि करें।");
       return;
     }
     const key=profileKey();
-    const prof=Object.assign({key,name,phone:normPhone(phone),epic:sgEpic,post,ac:+ac,status:"pending",pledgeAt:Date.now(),termsV:TERMS_V,at:Date.now()},area);
+    const prof=Object.assign({key,name,phone:normPhone(phone),epic:sgEpic,post,kind,ac:+ac,status:"pending",pledgeAt:Date.now(),termsV:TERMS_V,at:Date.now()},area);
     await db.doc("profiles/"+key).set(prof); myProfile=prof; drawWelcome();
     toast("अनुरोध भेज दिया: "+area.unitName);
   },{saveLabel:opts.withAuth?"खाता बनाएँ":"अनुरोध भेजें"});
@@ -1574,7 +1656,7 @@ function requestsDialog(){
   const list=pendingReqs.slice().sort((a,b)=>(a.at||0)-(b.at||0));
   openDlg(`<h3>नए सदस्य अनुरोध (${list.length})</h3>
     <p class="hint" style="margin:-.5rem 0 .8rem">मंज़ूरी देते ही व्यक्ति अपने क्षेत्र में नेता के रूप में जुड़ जाता है और उसे स्थायी ID मिल जाता है।</p>
-    <div class="vcards" style="display:block">${list.map((r,i)=>`<div class="vcard" style="cursor:default"><span class="vc-n">${esc(r.name)}</span><span class="badge">${esc(r.post||"कार्यकर्ता")}</span>
+    <div class="vcards" style="display:block">${list.map((r,i)=>`<div class="vcard" style="cursor:default"><span class="vc-n">${esc(r.name)}</span><span class="badge">${r.kind==="member"?"कार्यकर्ता":"नेता"}${r.post?" · "+esc(r.post):""}</span>
       <span class="vc-d">${esc(r.where||"")} · ${esc(acLabel(r.ac))} · ${esc(r.phone||"")}</span>
       <span class="vc-d" style="display:flex;gap:.4rem;margin-top:.3rem"><button class="btn primary" data-ok="${i}">मंज़ूर करें</button><button class="btn ghost danger" data-no="${i}">अस्वीकार</button></span></div>`).join("")||'<p class="empty" style="padding:.6rem .8rem">कोई नया अनुरोध नहीं।</p>'}</div>`,null);
   $("#dlgBody").querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>approveDialog(list[+b.dataset.ok]));
@@ -1582,16 +1664,25 @@ function requestsDialog(){
     try{await db.doc("profiles/"+r._id).set(Object.assign({},stripId(r),{status:"rejected",reviewedAt:Date.now()}));pendingReqs=pendingReqs.filter(x=>x._id!==r._id);drawWelcome();requestsDialog();toast("अस्वीकार किया")}catch(e){toast(errMsg(e))}});
 }
 function stripId(r){const o=Object.assign({},r);delete o._id;return o}
+/* The access given is worked out from the area path alone. The name shown on a request is typed by the applicant, so it is not trusted. */
+function reqArea(r){
+  const p=String(r.unitPath||"").split("/");
+  if(p.length<3||p.length>6||p[0]!=="in"||p[1]!=="cg"||!MASTER.d.some(d=>d[0]===p[2])||p.some(x=>!/^[A-Za-z0-9~_-]{1,80}$/.test(x))) return null;
+  const d=MASTER.d.find(x=>x[0]===p[2]), last=p[p.length-1], w=last.match(/~w(\d+)$/), b=p[3]&&(MASTER.b[p[2]]||[]).find(x=>x[0]===p[3]);
+  return {id:last,parent:p[p.length-2],level:p.length===3?"पूरा जिला":w?"सिर्फ़ वार्ड "+w[1]:/^gp-/.test(last)?"एक ग्राम पंचायत":b?"पूरा ब्लॉक "+b[1]:"एक शहर / निकाय",dist:d[2]||d[1]};
+}
 function approveDialog(r){
+  const ar=reqArea(r); if(!ar){openDlg("<h3>मंज़ूरी नहीं दी जा सकती</h3><p>इस अनुरोध का क्षेत्र सही नहीं है। इसे अस्वीकार करें और व्यक्ति से दोबारा पंजीकरण कराएँ।</p>",null);return}
   openDlg(`<h3>${esc(r.name)} को मंज़ूरी</h3>
     <div class="vid"><span class="vid-h">${esc(r.post||"कार्यकर्ता")}</span><b>${esc(r.name)}</b><span>${esc(r.where||"")}</span><span>${esc(acLabel(r.ac))} · ${esc(r.phone||"")}</span>${r.epic?`<span>EPIC: <b>${esc(r.epic)}</b> · <a href="${ECI_URL}" target="_blank" rel="noopener">चुनाव आयोग पर जाँचें</a></span>`:'<span class="epicwarn">EPIC नहीं दिया गया</span>'}</div>
+    <div class="vstat" style="margin:.6rem 0 0">मंज़ूरी पर पहुँच मिलेगी: <b>${esc(ar.level)} · जिला ${esc(ar.dist)}</b></div>
     <p class="hint" style="margin:.6rem 0 0">मंज़ूर करने से पहले चुनाव आयोग की साइट पर EPIC से नाम मिलाएँ और फ़ोन पर बात करके पक्का करें कि व्यक्ति असली है।</p>
     <div class="fields" style="margin-top:1rem">
     <label>स्तर (उस इकाई में)<select id="apLevel">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===3?"selected":""}>${i===1?"1 (प्रमुख)":i}</option>`).join("")}</select></label>
     ${approveRoleField()}
     </div>`,
   async()=>{
-    await resolveBody(r);
+    await resolveBody(r); {const a=reqArea(r); if(!a) throw new Error("क्षेत्र सही नहीं है"); r.unitId=a.id; r.parentId=a.parent}
     const level=+val("apLevel"), path=r.unitPath.split("/"), unitId=path[path.length-1], parentId=path[path.length-2];
     await ensureUnit(path,r);
     const col=db.doc("tree/"+parentId+"/kids/"+unitId).collection("posts"), ref=col.doc();
@@ -1606,6 +1697,7 @@ function approveDialog(r){
     pendingReqs=pendingReqs.filter(x=>x._id!==r._id); drawWelcome(); reportCache=null;
     toast(r.name+" जुड़ गए, ID "+(code||"(बिना कोड)"));
   },{saveLabel:"मंज़ूर करें"});
+  if(r.kind==="member"){const l=$("#apLevel"), o=$("#apRole"); if(l) l.value="5"; if(o&&[...o.options].some(x=>x.value==="viewer")) o.value="viewer"}
 }
 let qrLoading=null;
 function loadQR(){
@@ -1685,6 +1777,8 @@ function sendNoticeDialog(){
   async()=>{
     const title=val("nTitle"), body=val("nBody");
     if(!title||!body){$("#dErr").textContent="शीर्षक और संदेश दोनों लिखें।";return false}
+    const zz=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," ");
+    if(allNotices().some(x=>x._unit.id===n.id&&zz(x.title)===zz(title)&&zz(x.body)===zz(body)&&Date.now()-(x.at||0)<864e5)){$("#dErr").textContent="यही सूचना पिछले 24 घंटे में भेजी जा चुकी है। दोबारा न भेजें, या उसमें बदलाव करें।";return false}
     const fi=+val("nFrom"); let fromName="",fromPost="";
     if(ps.length&&fi>=0){fromName=ps[fi].name;fromPost=ps[fi].post||""}else{const o=val("nOwn").split(",");fromName=(o[0]||"").trim();fromPost=o.slice(1).join(",").trim()}
     const nt={title,body,audience:val("nAud")||"leaders",urgent:val("nUrg")==="1",fromName,fromPost,unitName:n.name,unitType:n.type,at:Date.now(),by:viewerKey(),acks:{}};
@@ -1742,15 +1836,18 @@ function drawPosts(){
   const tiers={};
   posts.forEach(p=>{const l=Math.max(1,+p.level||1);(tiers[l]=tiers[l]||[]).push(p)});
   const levels=Object.keys(tiers).map(Number).sort((a,b)=>a-b);
-  el.innerHTML=levels.map((l,i)=>{
+  const A=dash&&dash.P===stack.map(s=>s.id).join("/")&&dash.A, z=x=>Math.max(0,x||0);
+  const area=A?`<div class="d-c" style="margin:0 0 .8rem"><b>${esc(cur().nameHi||cur().name)} में नेताओं के नीचे कुल लोग</b><div class="hint">${z(A.t)} मतदाता · ${z(A.fam)} परिवार · ${z(A.lt)} नेता (नीचे के सभी क्षेत्र मिलाकर)</div></div>`:"";
+  el.innerHTML=area+levels.map((l,i)=>{
     const ps=tiers[l].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
     return `<div class="tier ${i===0?"top":""}"><div class="tn">${i===0?"प्रमुख":"स्तर "+l}</div><div class="people">${
-      ps.map(p=>`<button class="person" data-id="${esc(p._id)}"><span class="pp">${esc(p.post||"—")}</span><span class="pn">${esc(p.name)}</span>${p.code?`<span class="pc">${esc(p.code)}</span>`:""}${p.loginId?`<span class="px">🔑 ${esc(LOGIN_LABEL[p.login]||"लॉगिन")}</span>`:""}${
+      ps.map(p=>`<button class="person" data-id="${esc(p._id)}"><span class="pp">${esc(p.post||"—")}</span><span class="pn">${esc(p.name)}</span>${p.code?`<span class="pc">${esc(p.code)}</span>`:""}${A?`<span class="px">${demoMode||stack.length>2?`<b>${leaderCount(p)}</b> लोग जोड़े${i===0?" · ":""}`:""}${i===0?`क्षेत्र में <b>${z(A.t)}</b> मतदाता`:""}</span>`:""}${p.loginId?`<span class="px">🔑 ${esc(LOGIN_LABEL[p.login]||"लॉगिन")}</span>`:""}${
         p.party||p.phone?`<span class="px">${esc([p.party,p.phone].filter(Boolean).join(", "))}</span>`:""}</button>`).join("")
     }</div></div>`}).join("");
   el.querySelectorAll(".person").forEach(b=>b.onclick=()=>postDialog(posts.find(p=>p._id===b.dataset.id)));
 }
 function drawKids(){
+  if(curTab==="work"&&!(work&&work.rows)) loadWork();
   if(curTab==="dash") drawDash();
   const el=$("#kids"); if(!el) return; setTimeout(drawTabs);
   const n=cur(),T=TYPES[n.type];
@@ -1872,12 +1969,42 @@ function drawVoters(){
 
 /* ---------- dialogs ---------- */
 const dlg=$("#dlg");
+/* ---------- no abuse in anything that is saved or sent ----------
+   Whole words only, so surnames, villages and short forms such as MC or BC are never caught. */
+const ABUSE=("chutiya chutiye chutiyapa chutia choot chut chudai chudwa chod chodu chodna madarchod maderchod madarchodh motherchod behenchod bhenchod bahenchod behanchod bhosdi bhosdike bhosdiwale bhosadi bhosadike bhosda bhosdiwala gand gaand gandu gaandu gandmasti lund lauda lawda lavda laude lode lodu jhant jhaant jhaat randi raand randikhana randwa harami haramzada haramzade haramkhor haramzadi kamina kamine kamini chinal bhadwa bhadwe bhadva bhadve suar suwar fuck fucker fucking fuckoff motherfucker bitch bastard asshole shit bullshit slut whore dick pussy cunt "+
+  "चूतिया चूतिये चुतिया चुतिये चूत चुदाई चोद चोदू मादरचोद मदरचोद बहनचोद भेनचोद बहेनचोद भोसड़ी भोसडी भोसड़ीके भोसड़ा गांड गाँड गांडू गाँडू लंड लौड़ा लौड़े लवड़ा झांट झाँट रंडी रांड हरामी हरामजादा हरामजादे हरामजादी हरामखोर कमीना कमीने कमीनी छिनाल भड़वा भड़वे भड़वी सुअर सूअर").split(" ");
+function abNorm(w){return w.normalize("NFD").replace(/[\u093C\u200B-\u200D\uFEFF]/g,"").replace(/\u0901/g,"\u0902").replace(/[@4]/g,"a").replace(/[0]/g,"o").replace(/[1!|]/g,"i").replace(/3/g,"e").replace(/[$5]/g,"s").replace(/([a-z\u0900-\u097F])\1+/g,"$1")}
+const ABSET=new Set(ABUSE.map(abNorm));
+function findAbuse(text){
+  const t=String(text||"").toLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,"");
+  const raw=t.split(/[\s,;:()\[\]{}"'“”‘’।?\/\\<>=+~`^]+/).filter(Boolean), words=raw.slice();
+  // "g a n d u" and "g.a.n.d.u"
+  let run=""; raw.concat("--").forEach(w=>{if([...w].length===1) run+=w; else{if(run.length>2) words.push(run); run=""}});
+  raw.forEach(w=>{if(/[.\-_*]/.test(w)){words.push(w.replace(/[.\-_]/g,"")); w.split(/[.\-_]+/).forEach(x=>words.push(x))}});
+  for(const w of words){
+    if(!w||/^[\d.,\-+@]+$/.test(w)) continue;
+    const c=w.replace(/^[!.\-_#&%]+|[!.\-_#&%]+$/g,""), k=abNorm(c);
+    if(ABSET.has(k)) return c;
+    if(c.includes("*")&&/[a-z\u0900-\u097F]/.test(c)&&c.replace(/\*/g,"").length>=2){const re=new RegExp("^"+abNorm(c).replace(/[^a-z\u0900-\u097F*]/g,"").replace(/\*+/g,"[^ ]{1,4}")+"$"); if(ABUSE.some(x=>re.test(abNorm(x)))) return c}
+  }
+  return "";
+}
+function abuseIn(root){
+  for(const e of root.querySelectorAll("textarea,input")){
+    if(e.readOnly||e.type==="hidden"||/^(checkbox|radio|file|date|password|search|email)$/.test(e.type)||/Epic|Ep$|Phone/.test(e.id)) continue;
+    const w=findAbuse(e.value); if(w){e.focus(); return w}
+  }
+  return "";
+}
+function sameData(o,d,skip){return !!o&&Object.keys(d).every(k=>(skip||[]).includes(k)||JSON.stringify(d[k]==null?"":d[k])===JSON.stringify(o[k]==null?(typeof d[k]==="boolean"?false:""):o[k]))}
 function openDlg(html,onSave,opts={}){
   $("#dlgBody").innerHTML=html+`<div class="err" id="dErr"></div><div class="dlgfoot">${opts.del?'<button class="btn danger" id="dDel">हटाएँ</button>':""}
     <div class="r"><button class="btn" id="dCancel">${onSave?"रद्द करें":"बंद करें"}</button>${onSave?`<button class="btn primary" id="dSave">${esc(opts.saveLabel||"सेव करें")}</button>`:""}</div></div>`;
   $("#dCancel").onclick=()=>dlg.close();
   if(onSave) $("#dSave").onclick=async()=>{
-    const b=$("#dSave"); b.disabled=true; $("#dErr").textContent="";
+    const b=$("#dSave"); if(b.disabled) return; $("#dErr").textContent="";
+    const bad=abuseIn($("#dlgBody")); if(bad){$("#dErr").textContent="“"+[...bad][0]+"•••” जैसा अपशब्द यहाँ नहीं लिखा जा सकता। इसे हटाकर फिर भेजें।";return}
+    b.disabled=true;
     try{const r=await onSave(); if(r!==false) dlg.close()}catch(e){$("#dErr").textContent=errMsg(e)}
     b.disabled=false;
   };
@@ -1959,6 +2086,7 @@ function postDialog(p){
   const n=cur(), sug=POSTS[n.type]||[];
   const lvl=p?p.level:(posts&&posts.length?2:1);
   openDlg(`<h3>${p?"नेता की जानकारी":"नेता जोड़ें"}</h3><div class="fields">
+    ${p?"":`<label class="full">वोटर ID (EPIC) से भरें<span style="display:flex;gap:.5rem"><input id="fEp" autocapitalize="characters" autocomplete="off" placeholder="ABC1234567" style="flex:1;min-width:0"><button class="btn" id="fEpGo" type="button">भरें</button></span><span class="hint" id="fEpMsg" role="status">यह मतदाता ऐप में पहले से दर्ज हो तो नाम, मोबाइल और क्षेत्र अपने आप आ जाएँगे।</span></label>`}
     <label class="full">नाम<input id="fName" value="${esc(p&&p.name)}" autocomplete="off"></label>
     ${p&&p.code?`<div class="full" style="grid-column:1/-1"><span class="hint">नेता का कोड</span><div class="codebox">${esc(p.code)}</div><span class="hint">${esc(acLabel(p.ac))}</span></div>`:
       `<label class="full">विधानसभा${acField("fAc",p&&p.ac!=null&&p.ac!==""?+p.ac:defaultAc(),n.type==="state"||n.type==="country")}<span class="hint">सेव करते ही CG-RPR-049-JA-0001 जैसा स्थायी कोड मिलेगा (जिला-विधानसभा-पद-क्रमांक)।</span></label>`}
@@ -1981,6 +2109,11 @@ function postDialog(p){
     if(USE_LOGIN&&login!=="none"&&!gm){$("#dErr").textContent="लॉगिन के लिए नेता का Gmail लिखें, या “लॉगिन नहीं” चुनें।";return false}
     const data={name,post:val("fPost"),level:+val("fLevel")||1,party:val("fParty"),phone:val("fPhone")?normPhone(val("fPhone")):"",email:gm,note:val("fNote"),declV:fd?DECL_V:(p.declV||""),declAt:fd?Date.now():p.declAt,declBy:fd?viewerKey():(p.declBy||""),declByName:fd?myLabel():(p.declByName||""),login,loginId:p&&p.loginId||"",createdAt:p?(p.createdAt||Date.now()):Date.now()};
     const col=db.doc(nodePath(n)).collection("posts"), ref=p?col.doc(p._id):col.doc();
+    if(p&&p.code&&sameData(p,data,["party"])&&(p.party||"")===data.party){toast("कुछ बदला नहीं था, इसलिए दोबारा सेव नहीं किया");return}
+    {const o=(posts||[]).find(x=>(!p||x._id!==p._id)&&((data.phone&&x.phone&&normPhone(x.phone)===data.phone)||(gm&&emailId(x.email||x.loginId)===gm)));
+     if(o){$("#dErr").textContent="यह नेता इसी क्षेत्र में पहले से दर्ज है: "+o.name+(o.post?", "+o.post:"")+"। नया न जोड़ें, उसी को खोलकर बदलें।";return false}
+     if(!p&&data.phone){let q=null; try{const r=await db.collection("codes").where("phone","==",data.phone).limit(3).get(); q=r.docs.map(d=>d.data()).find(x=>!x.removed)}catch(_){}
+       if(q&&!confirm("इसी मोबाइल नंबर से नेता पहले से दर्ज है: "+q.name+", "+(q.post||"")+", "+(q.where||"")+"। क्या इन्हें दूसरा पद भी देना है?")){$("#dErr").textContent="डुप्लीकेट एंट्री रोक दी गई।";return false}}}
     let code=p&&p.code||"", fresh=false;
     if(code){data.code=code;data.ac=p.ac}
     else{
@@ -2002,6 +2135,16 @@ function postDialog(p){
   }:null,
   p&&canWrite?{del:async()=>{await removeLeaderAccount(p,db.doc(nodePath(n)).collection("posts").doc(p._id)); await db.doc(nodePath(n)).collection("posts").doc(p._id).delete();applyStats(stack.map(s=>s.id),lDelta(p,-1,stack.length));reportCache=null;audit("नेता हटाया",{name:p.name,note:p.code||""});
     if(n.type==="ward"){const b=stack[stack.length-2],wh=Object.assign({},b.wardHeads||{});if(wh[n.n]&&wh[n.n].name===p.name){delete wh[n.n];try{await saveNode(b,{wardHeads:wh});b.wardHeads=wh}catch(_){}}}if(p.code){try{await db.doc("codes/"+p.code).update({removed:true})}catch(_){}}},delConfirm:p.name+" को सूची से हटाएँ?"}:{});
+  {const go=$("#fEpGo"); if(go) go.onclick=async()=>{
+    const k=epicKey(val("fEp")), m=$("#fEpMsg"); if(!epicOk(k)){m.textContent="सही EPIC लिखें: 3 अक्षर + 7 अंक।";return}
+    m.textContent="खोज रहे हैं…"; go.disabled=true;
+    try{
+      const d=await db.doc("epics/"+k).get();
+      if(!d.exists) m.textContent="यह EPIC ऐप में दर्ज नहीं है। नाम खुद लिखें, या पहले इन्हें मतदाता सूची में जोड़ें।";
+      else{const x=d.data(); $("#fName").value=x.name||""; if(x.phone) $("#fPhone").value=x.phone;
+        m.textContent="मिला: "+[x.name,x.where,x.part?"बूथ "+x.part:""].filter(Boolean).join(" · ")+(underP(stack.map(s=>s.id).join("/"))(x)?"":". ध्यान दें: यह इस क्षेत्र के बाहर दर्ज है।")}
+    }catch(e){m.textContent=e&&e.code==="permission-denied"?"यह EPIC आपके क्षेत्र के बाहर दर्ज है, इसलिए जानकारी नहीं दिखाई जा सकती।":errMsg(e)}
+    go.disabled=false}}
   {const fs=$("#fSusp"); if(fs) fs.onclick=()=>{dlg.close();setTimeout(()=>memberActionDialog(p.loginId,p.name),60)};}
   {const fl=$("#fLogin"), lv=$("#fLevel"); if(fl&&lv&&!p){fl.onchange=()=>{fl.dataset.touched="1"}; lv.onchange=()=>{if(!fl.dataset.touched) fl.value=defaultLogin(+lv.value)}}}
 }
@@ -2132,12 +2275,66 @@ function audit(act,info){
   const anc=info.anc||stack.map(s=>s.id), names=info.where||stack.slice(1).map(s=>s.name).join(" / ");
   db.collection("audit").doc().set({act,epic:info.epic||"",name:info.name||"",note:String(info.note||"").slice(0,200),anc,path:anc.join("/"),where:names,by:viewerKey(),byName:myLabel(),at:Date.now()}).catch(()=>{});
 }
+async function auditRows(id,max){
+  const col=db.collection("audit"); let s;
+  try{s=await col.where("anc","array-contains",id).orderBy("at","desc").limit(max).get()}
+  catch(e){if(!e||e.code!=="failed-precondition") throw e; s=await col.orderBy("at","desc").limit(400).get()}
+  return s.docs.map(d=>d.data()).filter(a=>(a.anc||[]).includes(id)).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,max);
+}
+/* ===================== Data panel: where it is kept, whether it has been saved, who changed it, and a backup ===================== */
+async function savedState(){
+  if(demoMode) return {ok:true,t:"नमूना डेटा: कहीं सेव नहीं होता"};
+  if(!navigator.onLine) return {ok:false,t:"इंटरनेट नहीं है। नया डेटा अभी इसी फ़ोन में है, इंटरनेट आते ही क्लाउड में जाएगा। तब तक लॉग आउट न करें।"};
+  try{const r=await Promise.race([db.waitForPendingWrites().then(()=>1),new Promise(z=>setTimeout(()=>z(0),6000))]);
+    return r?{ok:true,t:"इस फ़ोन का सारा डेटा क्लाउड में सेव हो चुका है"}:{ok:false,t:"कुछ डेटा अभी क्लाउड में भेजा जा रहा है। इंटरनेट चालू रखें।"}}
+  catch(e){return {ok:false,t:errMsg(e)}}
+}
+function csvCell(v){let x=String(v==null?"":v).replace(/\r?\n/g," "); if(/^[=+\-@\t]/.test(x)) x="'"+x; return /[",]/.test(x)||x!==x.trim()?'"'+x.replace(/"/g,'""')+'"':x}
+function saveCsv(name,head,rows){
+  const b=new Blob(["\uFEFF"+[head].concat(rows).map(r=>r.map(csvCell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function dayStr(t){return t?new Date(t).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"}):""}
+async function backup(kind){
+  const n=cur(), P=stack.map(s=>s.id).join("/"), m=$("#dpMsg"), V=kind==="voters";
+  if(!confirm((V?"मतदाताओं":"नेताओं")+" की सूची इस फ़ोन / कंप्यूटर में उतरेगी। इसमें निजी जानकारी है। इसे WhatsApp पर न भेजें और किसी को न दें। आगे बढ़ें?")) return;
+  m.textContent="सूची बना रहे हैं…";
+  try{
+    const q=await rangeQ(V?"epics":"codes",P).get(), R=q.docs.map(d=>d.data()).filter(underP(P)), day=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+    if(!R.length){m.textContent="इस क्षेत्र में उतारने लायक कोई रिकॉर्ड नहीं है।";return}
+    if(V) saveCsv("Matdata_"+n.id+"_"+day+".csv",["EPIC","नाम","पिता / पति","उम्र","लिंग","बूथ","मकान","मोबाइल","झुकाव","संदेश की सहमति","सत्यापित","स्थिति","नेता","किसने जोड़ा","क्षेत्र","कब"],
+      R.map(x=>[x.epic,x.name,x.relative,x.age,x.gender,x.part,x.house,x.phone,LEAN[lk(x)],x.consent?"हाँ":"नहीं",x.ver?"हाँ":"नहीं",x.st==="dead"?"मृत्यु":x.st==="shifted"?"स्थानांतरित":"सक्रिय",x.creditName,x.addedByName,x.where,dayStr(x.at)]));
+    else saveCsv("Neta_"+n.id+"_"+day+".csv",["कोड","नाम","पद","मोबाइल","विधानसभा","क्षेत्र","हटाया गया","कब"],R.map(x=>[x.code,x.name,x.post,x.phone,acLabel(x.ac),x.where,x.removed?"हाँ":"",dayStr(x.at)]));
+    m.textContent=R.length+" रिकॉर्ड की फ़ाइल उतर गई। इसे सुरक्षित जगह रखें।"; audit("बैकअप डाउनलोड",{note:(V?"मतदाता ":"नेता ")+R.length});
+  }catch(e){m.textContent=errMsg(e)}
+}
+async function dataDialog(){
+  const n=cur(); if(!n) return; const A=dash&&dash.P===stack.map(s=>s.id).join("/")&&dash.A, z=x=>A?Math.max(0,x||0):"…", glob=!demoMode&&me&&me.role==="admin"&&!me.scope;
+  openDlg(`<h3>डेटा प्रबंधन · ${esc(n.nameHi||n.name)}</h3>
+    <div class="vstat" id="dpS">जाँच रहे हैं कि सब सेव हुआ या नहीं…</div>
+    <div class="d-n"><div><b>${z(A&&A.lt)}</b><span>नेता</span></div><div><b>${z(A&&A.t)}</b><span>मतदाता</span></div><div><b id="dpT">…</b><span>आज के बदलाव</span></div></div>
+    <h4 class="dp-h">डेटा कहाँ रहता है</h4>
+    <p style="margin:0">Google Firebase के मुंबई सर्वर पर। फ़ोन खो जाए या बदल जाए, तब भी डेटा वहीं रहेगा। उसी Gmail से लॉगिन करने पर सब दिखेगा।</p>
+    ${glob?`<p style="margin:.4rem 0 0"><a href="https://console.firebase.google.com/project/${esc((window.FIREBASE_CONFIG||{}).projectId||"")}/firestore" target="_blank" rel="noopener">Firebase में असली डेटा देखें ↗</a></p>`:""}
+    <h4 class="dp-h">किसने क्या बदला</h4><div id="dpL"><p class="empty">ला रहे हैं…</p></div>
+    <button class="btn" id="dpAll" type="button" style="margin-top:.5rem">पूरी गतिविधि देखें</button>
+    <h4 class="dp-h">बैकअप (Excel में खुलने वाली फ़ाइल)</h4>
+    <div class="d-a" style="margin:0"><button class="btn" id="dpN" type="button">नेता सूची उतारें</button>${stateLevel()?'<button class="btn" id="dpV" type="button">मतदाता सूची उतारें</button>':""}</div>
+    <p class="hint" id="dpMsg" role="status" style="margin:.5rem 0 0">हफ़्ते में एक बार बैकअप ज़रूर लें। फ़ाइल में निजी जानकारी होती है।</p>`,null);
+  $("#dpN").onclick=()=>backup("leaders"); {const b=$("#dpV"); if(b) b.onclick=()=>backup("voters")}
+  $("#dpAll").onclick=()=>{dlg.close();setTimeout(auditDialog,60)};
+  savedState().then(r=>{const e=$("#dpS"); if(e){e.textContent=(r.ok?"✓ ":"⚠ ")+r.t; e.classList.toggle("ok",r.ok)}});
+  try{
+    const L=await auditRows(n.id,200), e=$("#dpL"); if(!e) return;
+    const d0=new Date(); d0.setHours(0,0,0,0); const t=L.filter(a=>a.at>=+d0).length; $("#dpT").textContent=t>=200?"200+":t;
+    e.innerHTML=L.length?L.slice(0,6).map(a=>`<div class="dp-r"><b>${esc(a.act)}${a.name?" · "+esc(a.name):""}</b><span>${esc(a.byName||"")} · ${esc(fmtDate(a.at))}${a.where?" · "+esc(a.where):""}</span></div>`).join(""):'<p class="empty">अभी कोई बदलाव दर्ज नहीं है।</p>';
+  }catch(x){const e=$("#dpL"); if(e) e.innerHTML=`<p class="empty">${esc(errMsg(x))}</p>`; const t=$("#dpT"); if(t) t.textContent="—"}
+}
 async function auditDialog(){
   const n=cur(); if(!n) return;
   openDlg(`<h3>गतिविधि लॉग · ${esc(n.name)}</h3><p class="hint" style="margin:-.5rem 0 .8rem">इस इलाके और उसके नीचे किसने कब क्या जोड़ा, बदला, हटाया या सत्यापित किया। यह रिकॉर्ड कोई बदल या मिटा नहीं सकता।</p><div id="auList"><p class="empty">ला रहे हैं…</p></div>`,null);
   try{
-    const s=await db.collection("audit").where("anc","array-contains",n.id).orderBy("at","desc").limit(200).get();
-    const L=s.docs.map(d=>d.data()).sort((a,b)=>(b.at||0)-(a.at||0));
+    const L=await auditRows(n.id,200);
     $("#auList").innerHTML=L.length?`<div class="vcards" style="display:block">${L.map(a=>`<div class="vcard" style="cursor:default"><span class="vc-n">${esc(a.act)}${a.name?" · "+esc(a.name):""}</span><span class="badge">${esc(fmtDate(a.at))}</span><span class="vc-d">${esc(a.byName||"")}${a.epic?" · EPIC "+esc(a.epic):""}${a.note?" · "+esc(a.note):""} · ${esc(a.where||"")}</span></div>`).join("")}</div>`:'<p class="empty">अभी कोई गतिविधि दर्ज नहीं।</p>';
   }catch(e){$("#auList").innerHTML=`<p class="empty">${esc(errMsg(e))}</p>`}
 }
@@ -2279,11 +2476,16 @@ async function removeLeaderAccount(p,ref){
 let creditLeader=null;
 try{creditLeader=JSON.parse(sessionStorage.getItem("ss-credit")||"null")}catch(_){}
 function setCredit(c){if(c) c.demo=!!demoMode; creditLeader=c;try{sessionStorage.setItem("ss-credit",JSON.stringify(c))}catch(_){} drawVoters()}
+/* nobody chosen: the voter goes under the head (level 1) of the ward or panchayat they are registered in */
+function areaLead(){
+  const h=(posts||[]).filter(p=>p.code&&(+p.level||1)===1).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
+  return h?{code:h.code,name:h.name||"",path:stack.map(s=>s.id).join("/")}:null;
+}
 function effectiveCredit(){
-  if(demoMode) return creditLeader&&creditLeader.demo?creditLeader:null;
+  if(demoMode) return creditLeader&&creditLeader.demo?creditLeader:areaLead();
   if(creditLeader&&!creditLeader.demo) return creditLeader;
   try{if(typeof me!=="undefined"&&me&&me.code) return {code:me.code,name:me.name||"",path:me.scopePath||""}}catch(_){}
-  return null;
+  return areaLead();
 }
 function creditOk(c){const P=stack.map(s=>s.id).join("/"); return !c||!c.path||P===c.path||P.startsWith(c.path+"/")}
 async function creditDialog(){
@@ -2489,6 +2691,9 @@ function voterDialog(v,fam){
       rel:relTo, hh:v?(v.hh||v._id):(fam?fam.hh:ref.id),
       credit:v?(v.credit||""):(cr?cr.code:""), creditName:v?(v.creditName||""):(cr?cr.name:"")};
     if(!data.relative&&fam&&["बेटा","बेटी","पत्नी"].includes(relTo)) data.relative=fam.headName;
+    if(v&&sameData(v,data,["hh"])){toast("कुछ बदला नहीं था, इसलिए दोबारा सेव नहीं किया");return}
+    const zz=x=>String(x||"").trim().toLowerCase().replace(/\s+/g," "), twin=!v&&(voters||[]).find(x=>zz(x.name)===zz(name)&&String(x.age||"")===String(age)&&(!data.relative||!x.relative||zz(x.relative)===zz(data.relative)));
+    if(twin&&!confirm("इसी नाम और उम्र का मतदाता यहाँ पहले से है: "+twin.name+(twin.relative?", "+twin.relative:"")+" (EPIC "+(twin.epic||"—")+")। क्या यह सच में दूसरा व्यक्ति है?")) return err("डुप्लीकेट एंट्री रोक दी गई।");
     await ref.set(data);
     if(v&&v.epic&&epicKey(v.epic)!==epic){try{const o=await db.doc("epics/"+epicKey(v.epic)).get();if(o.exists&&o.data().voterPath===vp)await db.doc("epics/"+epicKey(v.epic)).delete()}catch(_){}}
     try{await db.doc("epics/"+epic).set(epicInfo(data,ref,n))}catch(_){}
@@ -2812,7 +3017,7 @@ function importDialog(){
     <p class="hint">हर पंक्ति की जाँच होती है। गलत EPIC, पहले से दर्ज EPIC, गलत उम्र / लिंग / मोबाइल, या इलाके से बाहर का बूथ वाली पंक्तियाँ नहीं जुड़तीं; आख़िर में बताया जाता है कि कौन सी पंक्तियाँ क्यों छोड़ी गईं।</p>`,
   async()=>{
     const file=$("#iFile").files[0]; if(!file){$("#dErr").textContent="CSV फ़ाइल चुनें।";return false}
-    const iHow=val("iHow"), iLean=$("#iLean").checked;
+    const iHow=val("iHow"), iLean=$("#iLean").checked, iCr0=effectiveCredit(), iCr=creditOk(iCr0)?iCr0:areaLead();
     if(!iHow){$("#dErr").textContent="चुनें कि सहमति कैसे मिली।";return false}
     if(!$("#iDecl").checked){$("#dErr").textContent="सबकी सहमति की घोषणा पर टिक लगाएँ। सहमति न हो तो फ़ाइल न डालें।";return false}
     const rows=parseCSV(await file.text());
@@ -2841,7 +3046,7 @@ function importDialog(){
       seen.add(epic); if(phone) phoneCount[phone]=(phoneCount[phone]||0)+1;
       const lean=iLean&&LEAN[v.leaning]?v.leaning:"u";
       const rec={name:v.name,nameL:v.name.toLowerCase(),relative:v.relative||"",age:String(age),gender,epic,part,house:v.house||"",phone,leaning:lean,consent:/^(1|y|yes|हाँ|हां|true)$/i.test(String(v.consent||"").trim()),note:"",
-        ac:ac0,declV:DECL_V,declAt:Date.now(),declHow:iHow,declBy:viewerKey(),declByName:myLabel(),leanOk:lean!=="u",addedBy:viewerKey(),addedByName:myLabel(),ver:false,verBy:"",verByName:"",createdAt:Date.now()};
+        ac:ac0,declV:DECL_V,declAt:Date.now(),declHow:iHow,declBy:viewerKey(),declByName:myLabel(),leanOk:lean!=="u",credit:iCr?iCr.code:"",creditName:iCr?iCr.name:"",addedBy:viewerKey(),addedByName:myLabel(),ver:false,verBy:"",verByName:"",createdAt:Date.now()};
       const ref=col.doc(); const hk=(rec.house||"").trim().toLowerCase();
       if(hk&&houseHH[hk]){rec.hh=houseHH[hk]; rec.rel=RELS.includes(v.rel)&&v.rel!=="मुखिया"?v.rel:"अन्य"} else {rec.hh=ref.id; rec.rel="मुखिया"; if(hk) houseHH[hk]=ref.id}
       await ref.set(rec);
