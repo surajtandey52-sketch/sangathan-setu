@@ -1,0 +1,243 @@
+rules_version = '2';
+// संगठन सेतु: सुरक्षा नियम, संस्करण 2 (26 दिसंबर 2026)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function myId() {
+      return request.auth.token.get('phone_number', '') != ''
+        ? request.auth.token.phone_number
+        : request.auth.token.get('email', '').lower();
+    }
+    function myKey() { return myId().replace('[^A-Za-z0-9_-]', '_'); }
+    function signedIn() {
+      return request.auth != null
+        && (request.auth.token.get('phone_number', '') != ''
+            || (request.auth.token.get('email', '') != '' && request.auth.token.email_verified == true));
+    }
+    function memberPath() { return /databases/$(database)/documents/members/$(myId()); }
+    function mem() { return get(memberPath()).data; }
+    function notSuspended() {
+      return mem().get('suspended', false) == false
+        || (mem().get('suspendedUntil', 0) > 0 && request.time.toMillis() > mem().get('suspendedUntil', 0));
+    }
+    function isMember() { return signedIn() && exists(memberPath()) && notSuspended(); }
+    function role() { return mem().role; }
+    function scope() { return mem().get('scope', ''); }
+    function myPath() { return mem().get('scopePath', '').split('/'); }
+    function isAdmin() { return isMember() && role() == 'admin'; }
+    function isGlobalAdmin() { return isAdmin() && scope() == ''; }
+    function canWrite() { return isMember() && role() in ['admin', 'editor']; }
+    function isStateLevel() { return isMember() && scope() in ['', 'in', 'cg']; }
+    function idx(id) { return /databases/$(database)/documents/nodeIndex/$(id); }
+    function inArea(p, u) {
+      return scope() == '' || scope() == p || scope() == u
+        || (exists(idx(p)) && scope() in get(idx(p)).data.anc);
+    }
+    function inPath(pth) {
+      return scope() == '' || (pth is string && scope() in pth.split('/'));
+    }
+    function unitInArea(id) {
+      return scope() == '' || scope() == id
+        || (exists(idx(id)) && scope() in get(idx(id)).data.anc);
+    }
+
+    // ---- सदस्य और अनुरोध: पूरी सूची सिर्फ़ राज्य एडमिन देखे ----
+    function areaMemberOk(d) {
+      return d.get('role', '') in ['editor', 'viewer']
+        && d.get('scope', '') != '' && unitInArea(d.scope)
+        && d.get('scopePath', '').split('/')[d.get('scopePath', '').split('/').size() - 1] == d.scope
+        && scope() in d.get('scopePath', '').split('/');
+    }
+    match /members/{email} {
+      allow list: if isGlobalAdmin();
+      allow get: if signedIn() && (myId() == email || isGlobalAdmin()
+        || (isAdmin() && (resource == null || inPath(resource.data.get('scopePath', '')))));
+      allow create: if (isGlobalAdmin() && request.resource.data.role in ['admin', 'editor', 'viewer'])
+        || (isAdmin() && areaMemberOk(request.resource.data));
+      allow update: if (isGlobalAdmin() && request.resource.data.role in ['admin', 'editor', 'viewer'])
+        || (isAdmin() && areaMemberOk(request.resource.data) && areaMemberOk(resource.data));
+      allow delete: if (signedIn() && myId() == email) || isGlobalAdmin()
+        || (isAdmin() && areaMemberOk(resource.data));
+    }
+    match /profiles/{email} {
+      allow list: if isGlobalAdmin();
+      allow get: if signedIn() && (myId() == email || isGlobalAdmin());
+      allow create, update: if signedIn() && myId() == email
+        && request.resource.data.status == 'pending';
+      allow update: if isGlobalAdmin();
+      allow delete: if signedIn() && myId() == email;
+    }
+    match /deletionRequests/{id} {
+      allow create: if signedIn() && request.resource.data.by == myKey();
+      allow read: if isGlobalAdmin();
+    }
+    match /settings/org {
+      allow get: if true;
+      allow write: if isGlobalAdmin();
+    }
+
+    // ---- इकाइयाँ, नेता और सूचनाएँ: इकाई और नेता सिर्फ़ एडमिन बदले ----
+    match /nodeIndex/{id} {
+      allow read: if isMember();
+      allow create: if isAdmin() && request.resource.data.anc is list && request.resource.data.anc.size() > 0
+        && (isGlobalAdmin()
+            || (exists(idx(request.resource.data.anc[request.resource.data.anc.size() - 1]))
+                && get(idx(request.resource.data.anc[request.resource.data.anc.size() - 1])).data.anc
+                     .concat([request.resource.data.anc[request.resource.data.anc.size() - 1]]) == request.resource.data.anc
+                && scope() in request.resource.data.anc));
+      allow update, delete: if isGlobalAdmin();
+    }
+    function validVoter(d) {
+      return d.name is string && d.name.size() >= 2
+        && d.epic is string && d.epic.matches('^[A-Z]{3}[0-9]{7}$')
+        && d.part is string && d.part.size() > 0;
+    }
+    // सहमति के बिना कोई मतदाता सेव न हो, और अलग सहमति के बिना झुकाव न लिखा जाए
+    function consentOk(d) {
+      return d.get('declAt', 0) is number && d.get('declAt', 0) > 0
+        && d.get('declHow', '') != '' && d.get('declBy', '') != ''
+        && (d.get('leaning', 'u') == 'u' || d.get('leanOk', false) == true);
+    }
+    function sameIdentity(a, b) {
+      return a.get('name', '') == b.get('name', '') && a.get('epic', '') == b.get('epic', '')
+        && a.get('part', '') == b.get('part', '') && a.get('age', '') == b.get('age', '');
+    }
+    function verOk(d, old) {
+      return d.get('ver', false) == false
+        || (sameIdentity(d, old)
+            && ((old.get('ver', false) == true && d.get('verBy', '') == old.get('verBy', ''))
+                || (d.get('verBy', '') == myKey() && old.get('addedBy', '') != myKey())));
+    }
+    // एक वोटर ID पूरे ऐप में एक ही मतदाता की
+    function ownsEpic(d, p, u, x) {
+      return getAfter(/databases/$(database)/documents/epics/$(d.epic)).data.voterPath
+        == 'tree/' + p + '/kids/' + u + '/voters/' + x;
+    }
+    match /tree/{p}/kids/{u} {
+      allow read: if isMember();
+      allow write: if isAdmin() && inArea(p, u);
+      match /posts/{x} {
+        allow read: if isMember() && (inArea(p, u) || u in myPath());
+        allow write: if isAdmin() && inArea(p, u);
+      }
+      match /notices/{x} {
+        allow read: if isMember();
+        allow create, delete: if canWrite() && inArea(p, u);
+        allow update: if (canWrite() && inArea(p, u))
+          || (isMember() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acks'])
+              && request.resource.data.acks.diff(resource.data.get('acks', {})).affectedKeys().hasOnly([myKey()]));
+      }
+      match /voters/{x} {
+        allow read: if isMember() && inArea(p, u);
+        allow create: if canWrite() && inArea(p, u)
+          && validVoter(request.resource.data) && consentOk(request.resource.data)
+          && request.resource.data.addedBy == myKey()
+          && request.resource.data.declBy == myKey()
+          && request.resource.data.get('ver', false) == false
+          && ownsEpic(request.resource.data, p, u, x);
+        allow update: if canWrite() && inArea(p, u)
+          && validVoter(request.resource.data) && consentOk(request.resource.data)
+          && request.resource.data.get('addedBy', '') == resource.data.get('addedBy', '')
+          && request.resource.data.get('declAt', 0) == resource.data.get('declAt', 0)
+          && request.resource.data.get('declBy', '') == resource.data.get('declBy', '')
+          && verOk(request.resource.data, resource.data)
+          && (ownsEpic(request.resource.data, p, u, x)
+              || (request.resource.data.get('st', '') == 'shifted'
+                  && request.resource.data.epic == resource.data.epic));
+        allow delete: if isAdmin() && inArea(p, u);
+      }
+    }
+
+    // ---- वोटर ID की सूची ----
+    function voterRef(vp) { return path('/databases/' + database + '/documents/' + vp); }
+    function goodVoterPath(d) {
+      return d.get('voterPath', '') is string
+        && d.get('voterPath', '').matches('^tree/[^/]+/kids/[^/]+/voters/[^/]+$');
+    }
+    function matchesVoter(d) {
+      return goodVoterPath(d) && existsAfter(voterRef(d.voterPath))
+        && getAfter(voterRef(d.voterPath)).data.epic == d.epic
+        && getAfter(voterRef(d.voterPath)).data.name == d.name
+        && getAfter(voterRef(d.voterPath)).data.get('ver', false) == d.get('ver', false);
+    }
+    match /epics/{epic} {
+      allow list: if isStateLevel();
+      allow get: if isMember()
+        && (resource == null
+            || isStateLevel()
+            || inPath(resource.data.get('path', ''))
+            || resource.data.get('st', '') == 'shifted');
+      allow create: if canWrite()
+        && request.resource.data.get('epic', '') == epic
+        && inPath(request.resource.data.get('path', ''))
+        && matchesVoter(request.resource.data);
+      allow update: if canWrite()
+        && (inPath(resource.data.get('path', '')) || resource.data.get('st', '') == 'shifted')
+        && inPath(request.resource.data.get('path', ''))
+        && request.resource.data.get('epic', '') == epic
+        && matchesVoter(request.resource.data)
+        && (request.resource.data.voterPath == resource.data.get('voterPath', '')
+            || resource.data.get('st', '') == 'shifted'
+            || !existsAfter(voterRef(resource.data.voterPath)));
+      allow delete: if canWrite() && inPath(resource.data.get('path', ''))
+        && (!goodVoterPath(resource.data)
+            || !existsAfter(voterRef(resource.data.voterPath))
+            || getAfter(voterRef(resource.data.voterPath)).data.epic != epic);
+    }
+
+    // ---- गिनती: एडिटर एक बार में एक ही मतदाता जितना बदल सके ----
+    function step(k, most) {
+      return request.resource.data.get(k, 0) is number
+        && request.resource.data.get(k, 0) - (resource == null ? 0 : resource.data.get(k, 0)) <= most
+        && request.resource.data.get(k, 0) - (resource == null ? 0 : resource.data.get(k, 0)) >= -most;
+    }
+    function statsOk(id) {
+      let b = id.split('__s')[0];
+      let body = b.split('~w')[0];
+      return scope() == '' || b in myPath() || unitInArea(b) || unitInArea(body)
+        || (body.matches('^gp-[0-9]+$') && !exists(idx(body)));
+    }
+    match /stats/{id} {
+      allow read: if isMember();
+      allow create, update: if canWrite() && statsOk(id)
+        && (isAdmin() || (step('t', 1) && step('vt', 1) && step('fam', 1) && step('cons', 1) && step('lt', 0)));
+      allow delete: if isGlobalAdmin();
+    }
+
+    // ---- नेता कोड: सिर्फ़ एडमिन बनाए, दूसरे क्षेत्र वाले न देखें ----
+    match /counters/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['next']) && request.resource.data.next == 2;
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['next'])
+        && request.resource.data.next == resource.data.next + 1;
+      allow delete: if isGlobalAdmin();
+    }
+    match /codes/{code} {
+      allow list: if isStateLevel();
+      allow get: if isMember() && (resource == null || inPath(resource.data.get('path', '')));
+      allow create: if isAdmin()
+        && request.resource.data.get('code', '') == code
+        && inPath(request.resource.data.get('path', ''));
+      allow update: if isAdmin()
+        && inPath(resource.data.get('path', ''))
+        && inPath(request.resource.data.get('path', ''))
+        && request.resource.data.get('code', '') == code;
+      allow delete: if isAdmin() && inPath(resource.data.get('path', ''));
+    }
+
+    // ---- कामकाज का रिकॉर्ड: कोई मिटा या बदल न सके ----
+    match /audit/{id} {
+      allow read: if isGlobalAdmin();
+      allow create: if isMember() && request.resource.data.by == myKey();
+      allow update, delete: if false;
+    }
+    match /wd/{id} {
+      allow get: if isMember();
+      allow create: if isMember() && request.resource.data.by == myKey();
+      allow update: if isMember() && resource.data.by == myKey()
+        && request.resource.data.by == myKey()
+        && request.resource.data.get('d', 0) >= resource.data.get('d', 0);
+    }
+  }
+}
