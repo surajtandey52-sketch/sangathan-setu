@@ -1,5 +1,5 @@
 rules_version = '2';
-// संगठन सेतु: सुरक्षा नियम, संस्करण 2 (26 दिसंबर 2026)
+// संगठन सेतु: सुरक्षा नियम, संस्करण 3 (27 दिसंबर 2026)
 service cloud.firestore {
   match /databases/{database}/documents {
     function myId() {
@@ -26,6 +26,7 @@ service cloud.firestore {
     function isAdmin() { return isMember() && role() == 'admin'; }
     function isGlobalAdmin() { return isAdmin() && scope() == ''; }
     function canWrite() { return isMember() && role() in ['admin', 'editor']; }
+    function canNotice() { return isAdmin() || (canWrite() && mem().get('notice', false) == true); }
     function isStateLevel() { return isMember() && scope() in ['', 'in', 'cg']; }
     function idx(id) { return /databases/$(database)/documents/nodeIndex/$(id); }
     function inArea(p, u) {
@@ -119,12 +120,19 @@ service cloud.firestore {
         allow read: if isMember() && (inArea(p, u) || u in myPath());
         allow write: if isAdmin() && inArea(p, u);
       }
+      // सूचना: एडमिन या संदेश प्रभारी भेजे, अपने ही नाम से; पढ़े सिर्फ़ अपने क्षेत्र और ऊपर की
       match /notices/{x} {
-        allow read: if isMember();
-        allow create, delete: if canWrite() && inArea(p, u);
-        allow update: if (canWrite() && inArea(p, u))
-          || (isMember() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acks'])
-              && request.resource.data.acks.diff(resource.data.get('acks', {})).affectedKeys().hasOnly([myKey()]));
+        allow read: if isMember() && (inArea(p, u) || u in myPath());
+        allow create: if canNotice() && inArea(p, u)
+          && request.resource.data.by == myKey()
+          && request.resource.data.get('acks', {}).keys().size() == 0
+          && request.resource.data.get('fromName', '') != ''
+          && (mem().get('name', '') == '' ? isAdmin()
+              : request.resource.data.fromName == mem().get('name', '') && request.resource.data.get('fromPost', '') == mem().get('post', ''));
+        allow delete: if canNotice() && inArea(p, u);
+        allow update: if isMember() && (inArea(p, u) || u in myPath())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acks'])
+          && request.resource.data.acks.diff(resource.data.get('acks', {})).affectedKeys().hasOnly([myKey()]);
       }
       match /voters/{x} {
         allow read: if isMember() && inArea(p, u);
