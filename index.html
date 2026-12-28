@@ -338,6 +338,9 @@ body.login{background:#12306B;padding-bottom:0}
 .wk-h{display:flex;justify-content:space-between;align-items:center;gap:.6rem}.wk-h b{font-size:1.08rem}
 .wk-s{font-size:.82rem;font-weight:700;padding:.15rem .6rem;border-radius:10px;white-space:nowrap}
 .wk-s.on{background:#DDEFE3;color:#14532D}.wk-s.novoter{background:#FBE9B7;color:#4A3500}.wk-s.stuck{background:#FBE1CF;color:#7A3207}.wk-s.nolead{background:#F9DEDC;color:#8A1C14}
+.lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.lb li{display:flex;width:100%;max-width:none;box-sizing:border-box;margin:0;align-items:center;gap:.8rem;padding:.65rem 0;border-top:1px solid var(--line)}.lb li:first-child{border-top:0}
+.lb-n{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--violet-soft);color:var(--violet)}.lb .lb1 .lb-n{background:var(--violet);color:var(--card)}
+.lb-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:.2rem}.lb-m b{overflow-wrap:anywhere;line-height:1.35}.lb small{color:var(--muted);font-size:.85rem}.lb-c{flex:none;text-align:right;display:flex;flex-direction:column}.lb-c b{font-size:1.2rem;line-height:1.2;font-variant-numeric:tabular-nums}
 .wk-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.wk-b i{display:block;height:100%;background:#1D5FAE;border-radius:4px}
 .wk-d{color:var(--muted);font-size:.9rem}
 .dp-h{margin:1.2rem 0 .4rem;font-size:1.08rem}
@@ -1597,6 +1600,39 @@ async function loadDash(){
   }catch(e){if(cur()!==n) return; dash={P,A:null,err:errMsg(e)}}
   drawDash();
 }
+/* Leader board: whose name the voters of this area stand to, and who added them */
+function boardRows(A,kind,by){
+  const nm=A[kind==="cr"?"crn":"bn"]||{};
+  const R=Object.entries(A[kind]||{}).map(([k,w])=>{const p=String(nm[k]||"").split(" · "), full=p[0]||(kind==="cr"?"नेता":"सदस्य"); return {k,name:full.split("@")[0],code:p[1]||"",t:Math.max(0,+w.t||0),v:Math.max(0,+w.v||0)}}).filter(r=>r.t>0)
+    .sort((a,b)=>b[by]-a[by]||b.v-a.v||b.t-a.t||a.name.localeCompare(b.name));
+  R.forEach((r,i)=>{r.n=i&&R[i-1][by]===r[by]?R[i-1].n:i+1}); return R;
+}
+function boardHtml(R,by){
+  const max=Math.max(1,...R.map(r=>r[by]));
+  return `<ol class="lb">${R.map(r=>`<li class="${r.n<4&&r[by]?"lb1":""}"><span class="lb-n">${r.n}</span><span class="lb-m"><b>${esc(r.name)}</b>${r.code?`<small>${esc(r.code)}</small>`:""}<span class="wk-b"><i style="width:${r[by]/max*100}%"></i></span></span><span class="lb-c"><b>${r[by]}</b><small>${by==="t"?`${r.v} सत्यापित`:`कुल ${r.t}`}</small></span></li>`).join("")}</ol>`;
+}
+let boardMem={};
+async function boardData(){
+  const P=stack.map(s=>s.id).join("/"), m=boardMem[P]; if(m&&Date.now()-m.t<6e5) return m;
+  let A;
+  if(demoMode||stack.length>2) A=dash&&dash.P===P&&dash.A||await readStats(cur().id,stack.length-1);
+  else{ /* the state's own count keeps no names, so its districts are added up */
+    A={}; const D=MASTER.d.map(d=>d[0]);
+    for(let i=0;i<D.length;i+=6) (await Promise.all(D.slice(i,i+6).map(id=>readStats(id,2)))).forEach(x=>["cr","crn","by","bn"].forEach(k=>{A[k]=deepSum(A[k]||{},x[k])}));
+  }
+  return boardMem[P]={A,t:Date.now()};
+}
+async function boardDialog(){
+  const n=cur(); let kind="cr", by="t";
+  openDlg(`<h3>लीडर बोर्ड</h3><p class="hint" style="margin:-.5rem 0 .9rem"><b>${esc(n.nameHi||n.name)}</b> और उसके नीचे के मतदाता किसके नाम पर हैं।</p>
+    <div class="fields"><label>सूची<select id="lbK"><option value="cr">नेता: उनके खाते के मतदाता</option><option value="by">जोड़ने वाले: किसने कितने जोड़े</option></select></label><label>क्रम<select id="lbB"><option value="t">कुल मतदाता</option><option value="v">सत्यापित मतदाता</option></select></label></div>
+    <div id="lbL" style="margin-top:.8rem"><p class="empty">गिनती ला रहे हैं…</p></div>`,null);
+  let m; try{m=await boardData()}catch(e){const l=$("#lbL"); if(l) l.innerHTML=`<p class="empty">${esc(errMsg(e))}</p>`; return}
+  const draw=()=>{const l=$("#lbL"); if(!l) return; const R=boardRows(cleanStats(m.A),kind,by);
+    l.innerHTML=R.length?boardHtml(R.slice(0,50),by)+`<p class="hint" style="margin:.7rem 0 0">${R.length>50?`कुल ${R.length} में से पहले 50। `:""}गिनती ${esc(fmtDate(m.t))} की है। बराबर गिनती वालों का स्थान एक ही रहता है।</p>`
+      :'<p class="empty">अभी यहाँ किसी के नाम पर मतदाता नहीं हैं। मतदाता जुड़ते ही यह सूची अपने-आप बनेगी।</p>'};
+  $("#lbK").onchange=e=>{kind=e.target.value;draw()}; $("#lbB").onchange=e=>{by=e.target.value;draw()}; draw();
+}
 /* how many voters stand to one leader's name: the ones they added themselves, or that others credited to their code */
 function leaderCount(p){
   const A=dash&&dash.P===stack.map(s=>s.id).join("/")&&dash.A; if(!A) return null;
@@ -1604,6 +1640,7 @@ function leaderCount(p){
   return Math.max(0,(a&&a.t)||0,(c&&c.t)||0);
 }
 const DIC={
+  cup:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.500H4V7a3 3 0 0 0 3 3M17 5.500h3V7a3 3 0 0 1-3 3M12 14v3.500M8.500 20.500h7M9.500 20.500c0-2 1-3 2.500-3s2.500 1 2.500 3"/>',
   lead:'<circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.5-3.6 3-5.6 6.2-5.6s5.7 2 6.2 5.6"/><path d="M16 4.9a3.3 3.3 0 0 1 0 6.3M18.2 14.4c1.8.8 2.8 2.5 3.1 5"/>',
   vote:'<rect x="4" y="3.5" width="16" height="17" rx="2"/><circle cx="12" cy="9.5" r="2.4"/><path d="M8 16.6c.5-1.9 2-2.9 4-2.9s3.500 1 4 2.900"/>',
   map:'<path d="M12 21s6.800-6 6.800-11.200A6.800 6.800 0 0 0 5.200 9.800C5.200 15 12 21 12 21z"/><circle cx="12" cy="9.800" r="2.400"/>',
@@ -1637,8 +1674,9 @@ function drawDash(){
       <div class="hint">${esc([nt.fromName,nt.unitName].filter(Boolean).join(" · "))} · ${esc(fmtDate(nt.at))} · ${Object.keys(nt.acks||{}).length} ने देखा</div>
 `:'<p class="d-e">अभी कोई सूचना नहीं है। भेजी गई नई ख़बर यहाँ सबसे ऊपर दिखेगी।</p>'}<div class="n-b">${canNotice()?`<button class="btn primary a-m" id="dNote" type="button">${dic("bell")}<span>नई सूचना भेजें</span></button>`:""}${nt?`<a class="btn wa" href="${esc(waLink(noticeText(nt)))}" target="_blank" rel="noopener">WhatsApp पर भेजें</a>`:""}</div></div></section>
     <section class="d-s"><h2>काम चुनें</h2>
-      <div class="a-g">${canWrite?act("vote","वोटर ID से जोड़ें",'id="dEpic"',1):""}${canLead()?act("add","नेतृत्व दें",'id="dLead"',2):""}${canWrite&&T.voters?act("add","मतदाता जोड़ें",'id="dVoter"',3):""}${sub?act("work","काम की स्थिति",'data-go="work"',4):""}${act("rep","पूरी रिपोर्ट",'data-go="report"',3)}${canApprove()?act("data","डेटा प्रबंधन",'id="dData"',4):""}${T.voters?"":act("ok","मतदाता खोजें",'id="dFind"',1)}</div></section>
+      <div class="a-g">${canWrite?act("vote","वोटर ID से जोड़ें",'id="dEpic"',1):""}${canLead()?act("add","नेतृत्व दें",'id="dLead"',2):""}${canWrite&&T.voters?act("add","मतदाता जोड़ें",'id="dVoter"',3):""}${sub?act("work","काम की स्थिति",'data-go="work"',4):""}${act("rep","पूरी रिपोर्ट",'data-go="report"',3)}${act("cup","लीडर बोर्ड",'id="dBoard"',2)}${canApprove()?act("data","डेटा प्रबंधन",'id="dData"',4):""}${T.voters?"":act("ok","मतदाता खोजें",'id="dFind"',1)}</div></section>
     </div><div class="dg-b">
+    ${(()=>{const R=A?boardRows(A,"cr","t").slice(0,3):[]; return R.length?`<section class="d-s"><div class="d-h"><h2>सबसे आगे नेता</h2><button type="button" id="dBoard2">पूरा लीडर बोर्ड ›</button></div><div class="d-c">${boardHtml(R,"t")}</div></section>`:""})()}
     <section class="d-s"><div class="d-h"><h2>मतदाताओं का रुझान</h2>${tot?more("report","पूरी रिपोर्ट ›"):""}</div><div class="d-c">${
       tot?bar({s:L.s||0,n:L.n||0,o:L.o||0,u:L.u||0},tot):`<p class="d-e">${A?"मतदाता जुड़ने के बाद समर्थक, तटस्थ और विरोधी की गिनती यहाँ दिखेगी।":dash.err?"आँकड़े नहीं मिले।":"लोड हो रहा है…"}</p>`}</div></section>
     ${near.length?`<section class="d-s"><div class="d-h"><h2>${unit[1]}</h2>${more("units",`सभी ${kids.length} देखें ›`)}</div><div class="d-c s-l">${near.map(k=>`<button class="d-r" type="button" data-k="${esc(k.id)}"><span class="d-rn"><b>${esc(k.nameHi||k.name)}</b>${k.nameHi?`<small>${esc(k.name)}</small>`:""}</span><small>${esc(TYPES[k.type]?TYPES[k.type].hi:"")} ›</small></button>`).join("")}</div></section>`:""}
@@ -1648,7 +1686,7 @@ function drawDash(){
   el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>tab(b.dataset.go));
   el.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>b.dataset.st==="lead"?leadershipDialog():b.dataset.st==="note"?sendNoticeDialog():tab("units"));
   el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=kids.find(x=>x.id===b.dataset.k);if(k)navigate(stack.concat(k))});
-  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn}; on("#dLead",leadershipDialog); on("#dVoter",()=>voterDialog()); on("#dNote",sendNoticeDialog); on("#dData",dataDialog); on("#dEpic",epicRouteDialog); on("#dBk",dataDialog); on("#dFind",()=>{const b=document.querySelector('.bnav [data-nav="search"]')||$("#abSearch"); if(b) b.click()});
+  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn}; on("#dLead",leadershipDialog); on("#dVoter",()=>voterDialog()); on("#dNote",sendNoticeDialog); on("#dData",dataDialog); on("#dEpic",epicRouteDialog); on("#dBk",dataDialog); el.querySelectorAll("#dBoard,#dBoard2").forEach(b=>b.onclick=boardDialog); on("#dFind",()=>{const b=document.querySelector('.bnav [data-nav="search"]')||$("#abSearch"); if(b) b.click()});
 }
 function renderReport(R){
   const el=$("#report"); if(!el) return;
