@@ -341,6 +341,68 @@ body.login{background:#12306B;padding-bottom:0}
 .lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.lb li{display:flex;width:100%;max-width:none;box-sizing:border-box;margin:0;align-items:center;gap:.8rem;padding:.65rem 0;border-top:1px solid var(--line)}.lb li:first-child{border-top:0}
 .lb-n{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--violet-soft);color:var(--violet)}.lb .lb1 .lb-n{background:var(--violet);color:var(--card)}
 .lb-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:.2rem}.lb-m b{overflow-wrap:anywhere;line-height:1.35}.lb small{color:var(--muted);font-size:.85rem}.lb-c{flex:none;text-align:right;display:flex;flex-direction:column}.lb-c b{font-size:1.2rem;line-height:1.2;font-variant-numeric:tabular-nums}
+/* public home page */
+body.home{background:#fff}
+.hp{color:#161C2B;font-size:18px;line-height:1.6;background:#fff}
+.hp section{margin:0;padding:4.2rem 0;scroll-margin-top:0}
+.hp-w{max-width:1200px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+.hp h1,.hp h2,.hp h3,.hp p{margin:0;color:inherit}
+.hp h2{font-size:clamp(1.85rem,3.4vw,2.6rem);font-weight:800;line-height:1.25;letter-spacing:0;text-transform:none}
+.hp h3{font-size:1.5rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.hp img{display:block;object-fit:cover;border-radius:10px;width:100%}
+.hp button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}
+.hp button:focus-visible,.hp a:focus-visible,.hp select:focus-visible,.hp summary:focus-visible{outline:3px solid #F7A823;outline-offset:3px;border-radius:6px}
+.hp-prev{position:sticky;top:0;z-index:5;background:#F7A823;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem 1rem;padding:.4rem 24px;font-weight:600}
+.hp .hp-prev button{background:#161C2B;color:#fff;font-weight:700;min-height:44px;padding:0 1.1rem;border-radius:8px}
+.hp-h{border-bottom:1px solid #DDE2EC}
+.hp-h .hp-w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 28px;padding-top:10px;padding-bottom:10px}
+.hp-brand{display:flex;align-items:center;gap:12px;color:#0B234C}.hp-brand b{font-size:1.55rem;font-weight:800;line-height:1.2}
+.hp-h nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}
+.hp .hp-n{font-weight:600;min-height:44px}.hp .hp-n:hover{color:#12306B;text-decoration:underline;text-underline-offset:6px}
+.hp .hp-log{font-weight:700;color:#12306B;border:1.5px solid #12306B;border-radius:8px;min-height:44px;padding:0 18px}
+.hp section.hp-top{color:#fff;padding:0;background:var(--tx,none) center/cover #0B234C}
+.hp-top>.hp-w{display:flex;flex-wrap:wrap;gap:0 56px}
+.hp-tt{flex:1 1 460px;min-width:0;padding:72px 0 76px}
+.hp h1{font-size:clamp(2.5rem,5.6vw,4.4rem);line-height:1.2;font-weight:800;text-wrap:balance;letter-spacing:0;overflow-wrap:anywhere}
+.hp-tt p{margin-top:20px;font-size:1.3rem;color:#E9EEF8;max-width:27em}
+.hp-cta{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px}
+.hp .hp-join{background:#F7A823;color:#161C2B;font-weight:700;font-size:1.25rem;min-height:56px;padding:0 34px;border-radius:8px}.hp .hp-join:hover{background:#FFBC4A}
+.hp .hp-lk{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:6px;min-height:44px}
+.hp-art{flex:1 1 400px;min-width:0;display:flex;align-items:flex-end}.hp-art svg{display:block;width:100%;height:auto}
+.hp .hp-hero{aspect-ratio:4/3;border-radius:12px 12px 0 0}
+.hp-news{display:flex;flex-wrap:wrap;gap:36px 64px}.hp-n1{flex:3 1 480px;min-width:0}.hp-n1 h3{margin-top:16px;font-size:1.75rem}.hp-np{aspect-ratio:16/9;margin-top:18px}
+.hp .hp-m,.hp-n2 span{color:#4A546A}.hp .hp-b{color:#3B455B;margin-top:6px;white-space:pre-line;overflow-wrap:anywhere;max-width:62ch}
+.hp-n2{flex:2 1 300px;min-width:0;list-style:none;margin:0;padding:0;border-top:3px solid #12306B;align-self:flex-start}
+.hp-n2 li{border-bottom:1px solid #DDE2EC;padding:16px 0;margin:0;max-width:none}.hp-n2 b{display:block;font-size:1.15rem;line-height:1.4;overflow-wrap:anywhere}.hp-n2 span{display:block}
+.hp-n2 summary{cursor:pointer;list-style:none;position:relative;padding-right:2rem}.hp-n2 summary::-webkit-details-marker{display:none}.hp-n2 summary::after{content:"+";position:absolute;right:.2rem;top:0;font-size:1.5rem;line-height:1.2;color:#12306B}.hp-n2 details[open] summary::after{content:"−"}
+.hp section.hp-sun{background:#FFF0CF;padding:3.4rem 0}
+.hp-two{display:flex;flex-wrap:wrap;align-items:center;gap:28px 64px}.hp-two>div{flex:1 1 320px;min-width:0}
+.hp-sun label{display:block;font-weight:600;margin:18px 0 6px}.hp-sun select{font:inherit;font-size:1.15rem;height:56px;width:100%;max-width:420px;padding:0 12px;border:1.5px solid #5C4A1D;border-radius:8px;background:#fff;color:#161C2B}
+.hp-who{background:#fff;border-radius:10px;padding:22px 26px;display:flex;flex-direction:column;gap:14px}.hp-who b{display:block;font-size:1.5rem;line-height:1.35;overflow-wrap:anywhere}
+.hp-g3,.hp-g4{display:grid;gap:36px 32px;margin-top:28px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}.hp-g4{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.hp-wp{aspect-ratio:4/3;margin-bottom:14px}.hp .hp-lp{aspect-ratio:4/5;margin-bottom:12px}
+.hp-in{display:grid;place-items:center;background:#DDE4F1;color:#12306B;font-size:4rem;font-weight:800;border-radius:10px}
+.hp-g4 b{display:block;font-size:1.25rem;line-height:1.35;overflow-wrap:anywhere}
+#hpLead{border-top:1px solid #DDE2EC}
+.hp section.hp-jn{padding:4.2rem 0}.hp-jn>.hp-w{gap:32px 64px}.hp-jn h2{font-size:clamp(2.1rem,4vw,3.2rem)}.hp-jn p{margin-top:12px;color:#E9EEF8;font-size:1.15rem;max-width:32em}
+.hp-card{background:#fff;color:#161C2B;border-radius:12px;padding:28px;box-sizing:border-box}
+.hp-card ol{margin:0 0 22px;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:16px}
+.hp-card li{counter-increment:s;position:relative;padding:3px 0 0 54px;min-height:38px;margin:0;max-width:none}.hp-card li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#12306B;color:#fff;font-weight:700}
+.hp-card li b{display:block;line-height:1.5}.hp-card li span{color:#4A546A}.hp-card .hp-join{width:100%}
+.hp footer{padding:40px 0 calc(36px + env(safe-area-inset-bottom,0px))}.hp footer .hp-w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px 56px}
+.hp footer b{display:block;font-size:1.4rem;overflow-wrap:anywhere}.hp footer span{display:block}.hp footer a,.hp .hp-fl button{color:#12306B;font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center;margin-right:22px;overflow-wrap:anywhere}
+@media (max-width:640px){.hp section{padding:3rem 0}.hp-w{padding-left:20px;padding-right:20px}.hp-tt{padding:44px 0 36px;flex-basis:100%}.hp-h nav{gap:0 18px;width:100%}.hp .hp-log{margin-left:auto}.hp-cta .hp-join{width:100%}.hp-g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.hp-in{font-size:3rem}}
+@media (max-width:400px){.hp-h nav{gap:0 13px;font-size:17px}.hp .hp-log{padding:0 12px}}
+@media print{.hp-prev{display:none}}
+/* its editing form */
+.st-d{border-top:1px solid var(--line);padding:.3rem 0}.st-d summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;gap:.6rem}.st-d summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--violet)}.st-d[open] summary::after{content:"−"}
+#stB{border-bottom:1px solid var(--line);margin-top:1rem}.st-r{border-top:1px dashed var(--line);padding:.9rem 0}.st-r .danger{margin-top:.5rem}
+.st-p{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.3rem}.st-p img{width:96px;height:72px;object-fit:cover;border-radius:8px}.st-p label.btn{position:relative;overflow:hidden;cursor:pointer;display:inline-flex}.st-p input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}.st-p label.btn:focus-within{outline:2px solid var(--violet);outline-offset:2px}
+.st-ok{display:flex;gap:.7rem;align-items:flex-start;margin-top:1.1rem;font-weight:600}.st-ok input{width:24px;height:24px;flex:none;margin:0}
+.lg-back{all:unset;cursor:pointer;color:var(--violet);font-weight:700;min-height:44px;display:inline-flex;align-items:center;margin-bottom:.4rem}.lg-back:focus-visible{outline:2px solid var(--violet)}
+.st-d .fields{grid-template-columns:minmax(0,1fr)}.st-d .fields input,.st-d .fields select,.st-d .fields textarea{min-width:0;max-width:100%;width:100%;box-sizing:border-box}.st-p input[type=file]{width:auto}
+.hp-n1:only-child{max-width:820px}
+.hp section.hp-top+section.hp-jn{background:#FFF0CF;color:#161C2B}.hp-top+.hp-jn p{color:#3B3420}
 .wk-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.wk-b i{display:block;height:100%;background:#1D5FAE;border-radius:4px}
 .wk-d{color:var(--muted);font-size:.9rem}
 .dp-h{margin:1.2rem 0 .4rem;font-size:1.08rem}
@@ -1037,7 +1099,7 @@ async function boot(){
   const cfg=window.FIREBASE_CONFIG;
   if(!window.firebase||!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey)){return setupNeeded()}
   firebase.initializeApp(cfg);
-  db=firebase.firestore(); setTimeout(loadOrg,0);
+  db=firebase.firestore(); orgReady=new Promise(z=>setTimeout(()=>loadOrg().then(z,z),0));
   try{await db.enablePersistence({synchronizeTabs:true})}catch(_){}
   downloads={save:async({filename,data})=>{
     const b=new Blob([data],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
@@ -1058,10 +1120,10 @@ function demoHook(on){
 function stopSubs(){subs.forEach(u=>{try{u()}catch(_){}});subs=[]}
 let authSeq=0;
 async function onUser(u){
-  const tok=++authSeq; document.body.classList.remove("login");
+  const tok=++authSeq; document.body.classList.remove("login","home");
   stopSubs(); stack=[];
   {const f=$("#fab"); if(f) f.hidden=true; const bk=$("#abBack"); if(bk) bk.hidden=true; const sb=$("#abSub"); if(sb) sb.textContent="राज्य से बूथ तक"; const lg=$("#abLogo"); if(lg) lg.style.display="";}
-  if(!u){me=null;drawUser();return loginScreen()}
+  if(!u){me=null;drawUser();return outPage()}
   const email=u.phoneNumber?u.phoneNumber:(u.email||"").toLowerCase();
   if(!u.phoneNumber&&!u.emailVerified){me={email,role:null};drawUser();return verifyScreen(u)}
   let m=null;
@@ -1100,7 +1162,7 @@ function setupNeeded(){
 }
 function renderShell(){app.innerHTML='<div class="notice"><p>ऐप खुल रहा है…</p></div>'}
 function authFrame(html,menu){
-  document.body.classList.add("login");
+  document.body.classList.remove("home"); document.body.classList.add("login");
   app.innerHTML=`<div class="lg"><div class="lg-t">${logoSvg(300)}<div><h1>संगठन सेतु</h1><p>राज्य से बूथ तक</p></div></div>
     <div class="lg-b"><div class="lg-c">${html}
     <div class="lg-l"><button type="button" id="lgT">नियम और शर्तें</button><button type="button" id="lgP">गोपनीयता नीति</button>${menu?'<button type="button" id="lgM">मेनू</button>':""}</div></div></div></div>`;
@@ -1118,10 +1180,10 @@ async function logout(){
 }
 function loginScreen(){
   setStatus("");
-  authFrame(`<h2>लॉगिन करें</h2><p>जिस Gmail से आपको जोड़ा गया है, उसी से लॉगिन करें। नए हैं? इसी बटन से शुरू करें, फिर छोटा फ़ॉर्म भरें।</p>
+  authFrame(`${isStandalone()?"":'<button type="button" class="lg-back" id="gBack">‹ पहले पेज पर लौटें</button>'}<h2>${joinIntent?"संगठन से जुड़ें":"लॉगिन करें"}</h2><p>जिस Gmail से आपको जोड़ा गया है, उसी से लॉगिन करें। नए हैं? इसी बटन से शुरू करें, फिर छोटा फ़ॉर्म भरें।</p>
     <button class="btn primary" id="gLogin" type="button">Google से लॉगिन करें</button>
     <div class="err" id="aErr" role="alert"></div>`);
-  $("#gLogin").onclick=googleLogin;
+  $("#gLogin").onclick=googleLogin; {const b=$("#gBack"); if(b) b.onclick=()=>{joinIntent=false; history.replaceState(null,"",location.pathname); outPage(); window.scrollTo(0,0)}}
 }
 function verifyScreen(u){
   setStatus("");
@@ -1145,6 +1207,7 @@ async function pendingScreen(email){
   {const on=(id,k)=>{const b=$(id);if(b)b.onclick=()=>signupDialog({kind:k})}; on("#pForm","member"); on("#pMem","member")}
   $("#pAgain").onclick=()=>onUser(firebase.auth().currentUser);
   $("#pOut").onclick=logout;
+  if(joinIntent){joinIntent=false; if(!p) signupDialog({kind:"member"})}
 }
 async function teamDialog(){
   let list=[];
@@ -1379,6 +1442,7 @@ function menuDialog(){
   if(canLead()) items.push([leadershipDialog,"नेतृत्व दें","किसी को किसी क्षेत्र का नेता बनाएँ"]);
   if(canApprove()) items.push([dataDialog,"डेटा प्रबंधन","डेटा कहाँ है, सेव हुआ या नहीं, बैकअप"]);
   if(isState()) items.push([orgDialog,"संगठन की जानकारी","नियम और गोपनीयता पेज पर दिखने वाला नाम और संपर्क"]);
+  if(isState()&&!demoMode) items.push([siteDialog,"वेबसाइट का पहला पेज","समाचार, काम, नेता और फ़ोटो, जो बिना लॉगिन सबको दिखते हैं"],[()=>{if(stack.length) sitePreview()},"वेबसाइट देखें","लोगों को कैसी दिखती है"]);
   if(isState()) items.push([auditDialog,"गतिविधि लॉग","किसने कब क्या जोड़ा, बदला या हटाया"]);
   if(!isStandalone()) items.push([installDialog,"फ़ोन में इंस्टॉल करें","Android और iPhone"]);
   items.push([aboutDialog,"ऐप के बारे में","संस्करण "+APP_VERSION+" · संपर्क"]);
@@ -2021,7 +2085,7 @@ function sendNoticeDialog(){
     ${mine?`<div class="full" style="grid-column:1/-1"><span class="hint">भेजने वाला</span><div><b>${esc(mine)}</b>${me.post?", "+esc(me.post):""}</div></div>`:""}<label ${demoMode?"":'style="display:none"'}>किसकी ओर से<select id="nFrom">${ps.map((p,i)=>`<option value="${i}">${esc(p.name)}, ${esc(p.post||"")}</option>`).join("")}<option value="-1">अपना नाम लिखें</option></select></label>
     <label>प्राथमिकता<select id="nUrg"><option value="0">सामान्य</option><option value="1">ज़रूरी</option></select></label>
     <label class="full">किसके लिए<select id="nAud"><option value="leaders">नेता और कार्यकर्ता</option><option value="all">सभी: नेता, कार्यकर्ता और मतदाता</option></select><span class="hint">“सभी” चुनने पर मतदाताओं को WhatsApp / SMS से भेजने की सूची भी मिलेगी।</span></label>
-    <label class="full" id="nOwnWrap" ${ps.length||mine?'style="display:none"':""}>भेजने वाले का नाम और पद<input id="nOwn" placeholder="नाम, पद"></label></div>`,
+    <label class="full" id="nOwnWrap" ${ps.length||mine?'style="display:none"':""}>भेजने वाले का नाम और पद<input id="nOwn" placeholder="नाम, पद"></label>${isState()&&!demoMode?'<label class="full" style="flex-direction:row;align-items:flex-start;gap:.6rem;font-weight:500"><input type="checkbox" id="nWeb" style="width:24px;height:24px;flex:none;margin:0"><span>वेबसाइट के समाचार में भी दिखाएँ। इसे बिना लॉगिन के कोई भी पढ़ सकेगा।</span></label>':""}</div>`,
   async()=>{
     const title=val("nTitle"), body=val("nBody");
     if(!title||!body){$("#dErr").textContent="शीर्षक और संदेश दोनों लिखें।";return false}
@@ -2033,6 +2097,7 @@ function sendNoticeDialog(){
     if(!fromName){$("#dErr").textContent="भेजने वाले का नाम लिखें।";return false}
     const nt={title,body,audience:val("nAud")||"leaders",urgent:val("nUrg")==="1",fromName,fromPost,unitName:n.name,unitType:n.type,at:Date.now(),by:viewerKey(),acks:{}};
     await prepWrite(); const ref=db.doc(nodePath(n)).collection("notices").doc(); await ref.set(nt);
+    if($("#nWeb")&&$("#nWeb").checked){try{const S=await siteRead(); S.news=[{t:title,b:body,w:n.type==="state"?"":(n.nameHi||n.name),at:nt.at}].concat(S.news).slice(0,12); await siteSave(S)}catch(e){setTimeout(()=>toast("सूचना गई, पर वेबसाइट पर नहीं जुड़ी: "+(e.code?errMsg(e):e.message)),2500)}}
     toast("सूचना भेज दी"); setTimeout(()=>forwardDialog(Object.assign({_id:ref.id,_unit:n},nt)),80);
   },{saveLabel:"भेजें"});
   const sel=$("#nFrom"); if(sel) sel.onchange=()=>{$("#nOwnWrap").style.display=sel.value==="-1"?"":"none"};
@@ -2754,13 +2819,113 @@ async function drawFamilyBox(v){
     }catch(e){toast(errMsg(e))}
   };
 }
+/* ===================== Public home page (seen before login) ===================== */
+const SITE0={head:"हर बूथ से जुड़ा, एक संगठन",sub:"",hero:"",news:[],work:[],lead:[],dist:[],wa:"",fb:"",yt:""};
+let SITE=Object.assign({},SITE0), joinIntent=false, orgReady=null;
+const SITE_MAX=600000;
+function siteUrl(u){u=String(u||"").trim(); return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:""}
+function sitePic(p){return typeof p==="string"&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+\/=]+$/.test(p)?p:""}
+function siteClean(x){
+  x=x&&typeof x==="object"?x:{}; const s=(v,n)=>String(v==null?"":v).trim().slice(0,n), L=(a,n)=>(Array.isArray(a)?a:[]).filter(r=>r&&typeof r==="object").slice(0,n);
+  return {head:s(x.head,60)||SITE0.head,sub:s(x.sub,180),hero:sitePic(x.hero),
+    news:L(x.news,12).map(r=>({t:s(r.t,120),b:s(r.b,600),w:s(r.w,60),at:+r.at||0,p:sitePic(r.p)})).filter(r=>r.t).sort((a,b)=>b.at-a.at),
+    work:L(x.work,6).map(r=>({t:s(r.t,80),b:s(r.b,240),p:sitePic(r.p)})).filter(r=>r.t),
+    lead:L(x.lead,12).map(r=>({n:s(r.n,60),o:s(r.o,60),p:sitePic(r.p)})).filter(r=>r.n),
+    dist:L(x.dist,60).map(r=>({d:s(r.d,40),n:s(r.n,60),o:s(r.o,60)||"जिला अध्यक्ष"})).filter(r=>r.n&&MASTER.d.some(d=>d[0]===r.d)),
+    wa:siteUrl(x.wa),fb:siteUrl(x.fb),yt:siteUrl(x.yt)};
+}
+function siteDate(t){try{return new Date(t).toLocaleDateString("hi-IN",{day:"numeric",month:"long",year:"numeric"})}catch(_){return ""}}
+const HERO_ART=`<svg viewBox="0 0 580 440" role="img" aria-label="बूथ, पंचायत, ब्लॉक, जिला और प्रदेश को जोड़ता एक सेतु" style="display: block; width: 100%; height: auto; font-family: inherit"><rect x="28" y="219" width="84" height="221" fill="#F7A823"/><text x="70" y="281" text-anchor="middle" font-size="23" font-weight="700" fill="#161C2B">बूथ</text><rect x="138" y="148" width="84" height="292" fill="#5CC7B8"/><text x="180" y="210" text-anchor="middle" font-size="23" font-weight="700" fill="#161C2B">पंचायत</text><rect x="248" y="125" width="84" height="315" fill="#FFFFFF"/><text x="290" y="187" text-anchor="middle" font-size="23" font-weight="700" fill="#161C2B">ब्लॉक</text><rect x="358" y="148" width="84" height="292" fill="#8DB6F5"/><text x="400" y="210" text-anchor="middle" font-size="23" font-weight="700" fill="#161C2B">जिला</text><rect x="468" y="219" width="84" height="221" fill="#F58A5B"/><text x="510" y="281" text-anchor="middle" font-size="23" font-weight="700" fill="#161C2B">प्रदेश</text><path d="M20 262Q290 -20 560 262" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><path d="M36 225v-24a14 14 0 0 1 28 0v24z" fill="#F7A823"/><circle cx="50" cy="173" r="10" fill="#F7A823"/><path d="M76 191v-24a14 14 0 0 1 28 0v24z" fill="#FFFFFF"/><circle cx="90" cy="139" r="10" fill="#FFFFFF"/><path d="M146 147v-24a14 14 0 0 1 28 0v24z" fill="#5CC7B8"/><circle cx="160" cy="95" r="10" fill="#5CC7B8"/><path d="M186 130v-24a14 14 0 0 1 28 0v24z" fill="#FFFFFF"/><circle cx="200" cy="78" r="10" fill="#FFFFFF"/><path d="M256 115v-24a14 14 0 0 1 28 0v24z" fill="#FFFFFF"/><circle cx="270" cy="63" r="10" fill="#FFFFFF"/><path d="M296 115v-24a14 14 0 0 1 28 0v24z" fill="#FFFFFF"/><circle cx="310" cy="63" r="10" fill="#FFFFFF"/><path d="M366 130v-24a14 14 0 0 1 28 0v24z" fill="#8DB6F5"/><circle cx="380" cy="78" r="10" fill="#8DB6F5"/><path d="M406 147v-24a14 14 0 0 1 28 0v24z" fill="#FFFFFF"/><circle cx="420" cy="95" r="10" fill="#FFFFFF"/><path d="M476 191v-24a14 14 0 0 1 28 0v24z" fill="#F58A5B"/><circle cx="490" cy="139" r="10" fill="#F58A5B"/><path d="M516 225v-24a14 14 0 0 1 28 0v24z" fill="#FFFFFF"/><circle cx="530" cy="173" r="10" fill="#FFFFFF"/></svg>`;
+function homeHtml(prev){
+  const S=SITE, N=S.news, top=N[0], rest=N.slice(1,5), nav=[];
+  if(N.length) nav.push(["hpNews","समाचार"]); if(S.work.length) nav.push(["hpWork","हमारे काम"]); if(S.lead.length) nav.push(["hpLead","नेतृत्व"]); nav.push(["hpFoot","संपर्क"]);
+  const pic=(p,c)=>p?`<img class="${c}" src="${p}" alt="" decoding="async">`:"";
+  const sub=S.sub||(S.dist.length?"अपने जिले में कौन काम कर रहा है, यहाँ देखें और साथ जुड़ें।":"बूथ से प्रदेश तक, सब एक साथ। अपने इलाके के लिए जुड़ें।");
+  const mail=/^[^\s@"<>]+@[^\s@"<>]+$/.test(INFO.email)?INFO.email:"", ph=orgSet?normPhone(INFO.phone):"";
+  const soc=[["WhatsApp",S.wa],["Facebook",S.fb],["YouTube",S.yt]].filter(x=>x[1]);
+  return `<div class="hp">${prev?'<div class="hp-prev"><span>लोगों को वेबसाइट ऐसी दिखेगी</span><button type="button" id="hpBack">ऐप में लौटें</button></div>':""}
+  <header class="hp-h"><div class="hp-w"><span class="hp-brand">${logoSvg(48)}<b>संगठन सेतु</b></span><nav aria-label="मुख्य मेनू">${nav.map(x=>`<button type="button" class="hp-n" data-go="${x[0]}">${x[1]}</button>`).join("")}<button type="button" class="hp-log" data-login="1">सदस्य लॉगिन</button></nav></div></header>
+  <section class="hp-top"><div class="hp-w"><div class="hp-tt"><h1>${esc(S.head)}</h1><p>${esc(sub)}</p><div class="hp-cta"><button type="button" class="hp-join" data-go="hpJoin">संगठन से जुड़ें</button>${S.dist.length?'<button type="button" class="hp-lk" data-go="hpDist">अपने जिले का नेता देखें</button>':""}</div></div>
+    <div class="hp-art">${S.hero?pic(S.hero,"hp-hero"):HERO_ART}</div></div></section>
+  ${N.length?`<section id="hpNews"><div class="hp-w hp-news"><div class="hp-n1"><h2>ताज़ा समाचार</h2>${pic(top.p,"hp-np")}<h3>${esc(top.t)}</h3><p class="hp-m">${esc([siteDate(top.at),top.w].filter(Boolean).join(", "))}</p>${top.b?`<p class="hp-b">${esc(top.b)}</p>`:""}</div>
+    ${rest.length?`<ul class="hp-n2">${rest.map(r=>`<li>${r.b?`<details><summary><b>${esc(r.t)}</b><span>${esc([siteDate(r.at),r.w].filter(Boolean).join(", "))}</span></summary><p class="hp-b">${esc(r.b)}</p></details>`:`<b>${esc(r.t)}</b><span>${esc([siteDate(r.at),r.w].filter(Boolean).join(", "))}</span>`}</li>`).join("")}</ul>`:""}</div></section>`:""}
+  ${S.dist.length?`<section id="hpDist" class="hp-sun"><div class="hp-w hp-two"><div><h2>आपके जिले में कौन है?</h2><label for="hpD">जिला चुनें</label><select id="hpD">${MASTER.d.map(d=>`<option value="${d[0]}" ${d[0]===S.dist[0].d?"selected":""}>${esc(d[2])}</option>`).join("")}</select></div><div class="hp-who" id="hpWho" role="status"></div></div></section>`:""}
+  ${S.work.length?`<section id="hpWork"><div class="hp-w"><h2>हमारे काम</h2><div class="hp-g3">${S.work.map(r=>`<div>${pic(r.p,"hp-wp")}<h3>${esc(r.t)}</h3>${r.b?`<p class="hp-b">${esc(r.b)}</p>`:""}</div>`).join("")}</div></div></section>`:""}
+  ${S.lead.length?`<section id="hpLead"><div class="hp-w"><h2>प्रदेश नेतृत्व</h2><div class="hp-g4">${S.lead.map(r=>`<div>${r.p?pic(r.p,"hp-lp"):`<span class="hp-lp hp-in" aria-hidden="true">${esc([...r.n][0]||"")}</span>`}<b>${esc(r.n)}</b><span>${esc(r.o)}</span></div>`).join("")}</div></div></section>`:""}
+  <section id="hpJoin" class="hp-top hp-jn"><div class="hp-w hp-two"><div><h2>साथ जुड़ें</h2><p>तीन छोटे कदम, फिर आपके इलाके का काम आपके फ़ोन में।</p><p>आपकी जानकारी वेबसाइट पर नहीं दिखती। इसे हटाने का अनुरोध आप कभी भी कर सकते हैं।</p></div>
+    <div class="hp-card"><ol><li><b>Google से लॉगिन करें</b><span>अलग पासवर्ड नहीं बनाना पड़ता</span></li><li><b>नाम, मोबाइल और अपना इलाका भरें</b></li><li><b>एडमिन की मंज़ूरी के बाद ऐप खुलेगा</b></li></ol><button type="button" class="hp-join" data-login="2">Google से शुरू करें</button></div></div></section>
+  <footer id="hpFoot"><div class="hp-w"><div><b>${esc(orgSet?INFO.org:"संगठन सेतु")}</b><span>${esc(orgSet&&INFO.address||(orgSet&&INFO.city!==ORG0.city?INFO.city+", ":"")+"छत्तीसगढ़")}</span>${ph?`<a href="tel:+91${esc(ph)}">${esc(ph)}</a>`:""}${orgSet&&mail?`<a href="mailto:${esc(mail)}">${esc(mail)}</a>`:""}${ph||(orgSet&&mail)?"":"<span>फ़ोन और ईमेल जल्द जोड़े जाएँगे</span>"}</div>
+    <div class="hp-fl">${soc.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener noreferrer">${x[0]}</a>`).join("")}<button type="button" id="hpT">नियम और शर्तें</button><button type="button" id="hpP">गोपनीयता नीति</button></div></div></footer></div>`;
+}
+function homeScreen(prev){
+  setStatus(""); document.body.classList.add("login","home"); app.innerHTML=homeHtml(prev);
+  const R=app.querySelector(".hp"), still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  R.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const e=document.getElementById(b.dataset.go); if(e) e.scrollIntoView({behavior:still?"auto":"smooth"})});
+  R.querySelectorAll("[data-login]").forEach(b=>b.onclick=()=>{if(prev) return toast("यह सिर्फ़ झलक है। लोगों को यहाँ लॉगिन मिलेगा।"); joinIntent=b.dataset.login==="2"; history.pushState(null,"","#login"); loginScreen(); window.scrollTo(0,0)});
+  $("#hpT").onclick=()=>termsDialog(false); $("#hpP").onclick=policyDialog;
+  const s=$("#hpD"); if(s){const w=()=>{const L=SITE.dist.filter(r=>r.d===s.value), d=MASTER.d.find(x=>x[0]===s.value);
+    $("#hpWho").innerHTML=L.length?L.map(r=>`<div><b>${esc(r.n)}</b><span>${esc(r.o)}, ${esc(d[2])}</span></div>`).join(""):`<div><b>${esc(d[2])}</b><span>इस जिले के नेता का नाम जल्द जोड़ा जाएगा।</span></div>`}; s.onchange=w; w()}
+  if(prev) $("#hpBack").onclick=()=>{document.body.classList.remove("login","home"); window.scrollTo(0,0); if(stack.length) enter(); else openFromHash()};
+}
+/* signed out: the public page, unless the address asks for the app itself */
+function outPage(){
+  document.body.classList.remove("home");
+  if(location.hash.length>1||isStandalone()) return loginScreen();
+  const tok=authSeq, go=()=>{if(tok===authSeq&&!me&&location.hash.length<2&&!demoMode) homeScreen()};
+  Promise.race([orgReady,new Promise(z=>setTimeout(z,2000))]).then(go);
+}
+function sitePreview(){stopSubs(); homeScreen(true); window.scrollTo(0,0)}
+/* a picture from the phone, made small enough to live in the settings record */
+async function sitePhoto(file,w,h,max){
+  if(!file||!/^image\//.test(file.type)) throw new Error("फ़ोटो चुनें (JPG या PNG)।");
+  const u=URL.createObjectURL(file);
+  try{
+    const im=new Image(); im.src=u; try{await im.decode()}catch(_){throw new Error("यह फ़ोटो नहीं खुली। JPG या PNG फ़ोटो चुनें।")}
+    const k=Math.max(w/im.naturalWidth,h/im.naturalHeight), sw=w/k, sh=h/k, c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d");
+    x.fillStyle="#fff"; x.fillRect(0,0,w,h); x.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)*(h>w?.2:.5),sw,sh,0,0,w,h);
+    for(let q=.82;q>.3;q-=.1){const d=c.toDataURL("image/jpeg",q); if(d.length<=max) return d}
+    return c.toDataURL("image/jpeg",.3);
+  }finally{URL.revokeObjectURL(u)}
+}
+async function siteRead(){const d=await db.doc("settings/org").get(); return siteClean(d.exists&&d.data().site)}
+async function siteSave(S){S=siteClean(S); if(JSON.stringify(S).length>SITE_MAX) throw new Error("फ़ोटो बहुत ज़्यादा हो गई हैं। एक-दो फ़ोटो हटाकर फिर सेव करें।"); await db.doc("settings/org").set({site:S,siteAt:Date.now()},{merge:true}); SITE=S}
+async function siteDialog(){
+  let S; try{S=await siteRead()}catch(e){return toast(errMsg(e))}
+  const K={news:{t:"समाचार",add:"समाचार जोड़ें",max:12,pic:[640,360,60000],f:[["t","शीर्षक"],["b","पूरी ख़बर","area"],["w","जगह, जैसे रायपुर"]]},work:{t:"हमारे काम",add:"काम जोड़ें",max:6,pic:[560,420,45000],f:[["t","काम का नाम"],["b","एक-दो वाक्य में","area"]]},lead:{t:"प्रदेश नेतृत्व",add:"नेता जोड़ें",max:12,pic:[320,400,24000],f:[["n","नाम"],["o","पद"]]},dist:{t:"जिले के नेता",add:"जिले का नेता जोड़ें",max:60,f:[["d","जिला","dist"],["n","नाम"],["o","पद (खाली छोड़ें तो जिला अध्यक्ष)"]]}};
+  const pic=(p,a)=>`<div class="full st-p">${p?`<img src="${p}" alt="चुनी हुई फ़ोटो">`:""}<label class="btn">${p?"फ़ोटो बदलें":"फ़ोटो चुनें"}<input type="file" accept="image/*" ${a}></label>${p?`<button type="button" class="btn ghost" data-nop="${a.match(/"(.*?)"/)[1]}">फ़ोटो हटाएँ</button>`:""}</div>`;
+  const row=(k,r,i)=>`<div class="st-r"><div class="fields">${K[k].f.map(([f,l,ty])=>`<label class="full">${l}${ty==="area"?`<textarea data-f="${k}.${i}.${f}">${esc(r[f]||"")}</textarea>`:ty==="dist"?`<select data-f="${k}.${i}.${f}">${MASTER.d.map(d=>`<option value="${d[0]}" ${d[0]===r[f]?"selected":""}>${esc(d[2])}</option>`).join("")}</select>`:`<input data-f="${k}.${i}.${f}" value="${esc(r[f]||"")}">`}</label>`).join("")}${K[k].pic?pic(r.p,`data-pic="${k}.${i}"`):""}</div><button type="button" class="btn ghost danger" data-rm="${k}.${i}">हटाएँ</button></div>`;
+  const keep=()=>{document.querySelectorAll("#stB [data-f]").forEach(e=>{const [k,i,f]=e.dataset.f.split("."); if(S[k][i]) S[k][i][f]=e.value.trim()})};
+  const draw=open=>{const was=[...document.querySelectorAll("#stB details[open]")].map(d=>d.dataset.k); $("#stB").innerHTML=Object.keys(K).map(k=>`<details class="st-d" data-k="${k}" ${open===k||was.includes(k)?"open":""}><summary>${K[k].t} <span class="badge">${S[k].length}</span></summary>${S[k].map((r,i)=>row(k,r,i)).join("")}${S[k].length<K[k].max?`<button type="button" class="btn" data-add="${k}">+ ${K[k].add}</button>`:""}</details>`).join(""); $("#stH").innerHTML=pic(S.hero,'data-pic="hero"'); wire()};
+  const err=m=>{$("#dErr").textContent=m};
+  const wire=()=>{
+    const B=$("#dlgBody"), on=(s,f)=>B.querySelectorAll(s).forEach(b=>f(b));
+    on("[data-add]",b=>b.onclick=()=>{keep(); const k=b.dataset.add, r=k==="news"?{at:Date.now()}:k==="dist"?{d:(MASTER.d.find(d=>!S.dist.some(x=>x.d===d[0]))||MASTER.d[0])[0]}:{}; k==="news"?S.news.unshift(r):S[k].push(r); draw(k); const e=B.querySelector(`[data-f="${k}.${k==="news"?0:S[k].length-1}.${K[k].f[0][0]}"]`); if(e) e.focus()});
+    on("[data-rm]",b=>b.onclick=()=>{keep(); const [k,i]=b.dataset.rm.split("."); S[k].splice(+i,1); draw(k)});
+    on("[data-nop]",b=>b.onclick=()=>{keep(); const [k,i]=b.dataset.nop.split("."); if(k==="hero") S.hero=""; else S[k][i].p=""; draw(k)});
+    on("input[data-pic]",b=>b.onchange=async()=>{keep(); err(""); const [k,i]=b.dataset.pic.split("."); try{if(k==="hero") S.hero=await sitePhoto(b.files[0],880,660,90000); else S[k][i].p=await sitePhoto(b.files[0],...K[k].pic); draw(k)}catch(e){err(e.message||errMsg(e))}});
+  };
+  openDlg(`<h3>वेबसाइट का पहला पेज</h3><p class="hint" style="margin:-.5rem 0 .9rem">यहाँ लिखी हर बात बिना लॉगिन के सबको दिखेगी। जो हिस्सा खाली रहेगा, वह वेबसाइट पर नहीं दिखेगा। संगठन का नाम और फ़ोन “संगठन की जानकारी” से आता है।</p>
+    <div class="fields"><label class="full">बड़ी लाइन<input id="stHead" maxlength="60" value="${esc(S.head)}"></label><label class="full">उसके नीचे की लाइन<input id="stSub" maxlength="180" value="${esc(S.sub)}" placeholder="खाली छोड़ें तो अपने-आप लिखी आएगी"></label><div class="full"><span class="hint">सबसे ऊपर की फ़ोटो (न हो तो सेतु का चित्र दिखेगा)</span><div id="stH"></div></div></div>
+    <div id="stB"></div>
+    <div class="fields" style="margin-top:1rem"><label class="full">WhatsApp चैनल का लिंक<input id="stWa" inputmode="url" value="${esc(S.wa)}" placeholder="https://"></label><label class="full">Facebook पेज का लिंक<input id="stFb" inputmode="url" value="${esc(S.fb)}" placeholder="https://"></label><label class="full">YouTube चैनल का लिंक<input id="stYt" inputmode="url" value="${esc(S.yt)}" placeholder="https://"></label></div>
+    <label class="st-ok"><input type="checkbox" id="stOk"><span>जिन लोगों के नाम या फ़ोटो डाले हैं, उनसे पूछ लिया है।</span></label>`,
+  async()=>{
+    keep(); S.head=val("stHead"); S.sub=val("stSub");
+    for(const [id,k,l] of [["stWa","wa","WhatsApp"],["stFb","fb","Facebook"],["stYt","yt","YouTube"]]){const v=val(id); if(v&&!siteUrl(v)){err(l+" का पूरा लिंक डालें, जो https:// से शुरू हो।");return false} S[k]=v}
+    const half=Object.keys(K).find(k=>S[k].some(r=>!r[k==="lead"||k==="dist"?"n":"t"]&&(r.p||r.b||r.w||r.o))); if(half){err("“"+K[half].t+"” में एक जगह "+(half==="lead"||half==="dist"?"नाम":"शीर्षक")+" खाली है। उसे भरें या वह हिस्सा हटाएँ।");return false}
+    if((S.lead.some(r=>r.n)||S.dist.some(r=>r.n)||S.hero||[...S.news,...S.work].some(r=>r.p))&&!$("#stOk").checked){err("सेव करने से पहले नीचे वाला सहमति का निशान लगाएँ।");return false}
+    try{await siteSave(S)}catch(e){if(e&&e.code) throw e; err(e.message);return false}
+    audit("वेबसाइट का पहला पेज बदला",{name:S.head}); toast("वेबसाइट पर सेव हो गया"); setTimeout(sitePreview,80);
+  });
+  draw();
+}
 /* ===================== Terms & conditions ===================== */
 const APP_VERSION="1.0.0";
 const ORG0={org:"हमारे संगठन",email:"",phone:"",city:"छत्तीसगढ़",address:"",person:"",site:""};
 const INFO=Object.assign({},ORG0,window.APP_INFO||{});
 let orgSet=false;
 function contactText(){const c=[INFO.person,INFO.email,INFO.phone,INFO.address].filter(Boolean).join(" · ");return c||"एडमिन से संपर्क करें (पता और फ़ोन जल्द जोड़ा जाएगा)"}
-async function loadOrg(){try{const d=await db.doc("settings/org").get(); if(d.exists){const x=d.data(); Object.keys(ORG0).forEach(k=>{if(typeof x[k]==="string"&&x[k]) INFO[k]=x[k]}); orgSet=!!(x.org&&(x.email||x.phone))}}catch(_){} drawWelcome()}
+async function loadOrg(){try{const d=await db.doc("settings/org").get(); if(d.exists){const x=d.data(); Object.keys(ORG0).forEach(k=>{if(typeof x[k]==="string"&&x[k]) INFO[k]=x[k]}); orgSet=!!(x.org&&(x.email||x.phone)); SITE=siteClean(x.site); if(!me&&document.body.classList.contains("home")) homeScreen()}}catch(_){} drawWelcome()}
 function orgDialog(){
   const v=k=>orgSet?esc(INFO[k]):"";
   openDlg(`<h3>संगठन की जानकारी</h3><p class="hint" style="margin:-.5rem 0 .9rem">यह नाम और संपर्क “नियम और शर्तें” और “गोपनीयता नीति” में सबको दिखेगा, लॉगिन से पहले भी।</p><div class="fields">
@@ -2772,7 +2937,7 @@ function orgDialog(){
     const d={org:val("ogOrg"),email:val("ogMail"),phone:val("ogPhone"),person:val("ogPerson"),city:val("ogCity")||ORG0.city,address:val("ogAddr"),at:Date.now()};
     if(d.org.length<3){$("#dErr").textContent="संगठन का नाम लिखें।";return false}
     if(!d.email&&!d.phone){$("#dErr").textContent="ईमेल या फ़ोन में से एक ज़रूर लिखें, ताकि लोग संपर्क कर सकें।";return false}
-    await db.doc("settings/org").set(d); ["org","email","phone","person","city","address"].forEach(k=>INFO[k]=d[k]); orgSet=true; drawWelcome(); audit("संगठन की जानकारी बदली",{name:d.org}); toast("जानकारी सेव हो गई");
+    await db.doc("settings/org").set(d,{merge:true}); ["org","email","phone","person","city","address"].forEach(k=>INFO[k]=d[k]); orgSet=true; drawWelcome(); audit("संगठन की जानकारी बदली",{name:d.org}); toast("जानकारी सेव हो गई");
   });
 }
 const TERMS_V="1.1";
@@ -3489,7 +3654,7 @@ async function exportVoters(){
   catch(e){if(e&&e.code!=="declined") toast("सूची नहीं उतरी: "+errMsg(e))}
 }
 
-window.addEventListener("hashchange",()=>{const h=stack.map(s=>s.id).join("/");if(db&&decodeURIComponent(location.hash.slice(1))!==h)openFromHash()});
+window.addEventListener("hashchange",()=>{if(!demoMode&&!me){if(db&&authSeq) outPage();return}const h=stack.map(s=>s.id).join("/");if(db&&decodeURIComponent(location.hash.slice(1))!==h)openFromHash()});
 boot();
 })();
 </script>
