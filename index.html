@@ -341,6 +341,16 @@ body.login{background:#12306B;padding-bottom:0}
 .lb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.lb li{display:flex;width:100%;max-width:none;box-sizing:border-box;margin:0;align-items:center;gap:.8rem;padding:.65rem 0;border-top:1px solid var(--line)}.lb li:first-child{border-top:0}
 .lb-n{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--violet-soft);color:var(--violet)}.lb .lb1 .lb-n{background:var(--violet);color:var(--card)}
 .lb-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:.2rem}.lb-m b{overflow-wrap:anywhere;line-height:1.35}.lb small{color:var(--muted);font-size:.85rem}.lb-c{flex:none;text-align:right;display:flex;flex-direction:column}.lb-c b{font-size:1.2rem;line-height:1.2;font-variant-numeric:tabular-nums}
+/* assembly leaders */
+.vs-i .vs-s{font-size:.82rem;font-weight:700;border-radius:99px;padding:.1rem .6rem;margin-top:.25rem;background:#ECEEF4;color:#33405C}.vs-s.ok{background:#DDF1E3!important;color:#1C5B33!important}.vs-s.ready,.vs-s.area{background:#FFF0CF!important;color:#5C4A1D!important}
+.vs-k{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border-top:1px solid var(--line);padding:.35rem 0}.vs-k>label,.vs-sub label{display:flex;flex-direction:row;align-items:center;gap:.7rem;min-height:48px;flex:1;min-width:0;cursor:pointer;font-weight:500;color:var(--ink)}
+.vs-k input,.vs-sub input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--violet)}.vs-k small{display:block;color:var(--muted);font-size:.88rem;font-weight:500}.vs-k .btn{flex:none}
+.vs-sb{padding:.2rem 0 .8rem .4rem}.vs-sub{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:.2rem .8rem;margin-top:.5rem}.vs-sub label{min-height:44px}.vs-sub small{color:var(--muted)}
+.vs-mh{display:flex;justify-content:space-between;align-items:baseline}.vs-mh b{font-size:1.15rem}.vs-mh strong{font-size:2.1rem;line-height:1.1;font-weight:800;color:var(--violet)}
+.vs-bar{height:14px;border-radius:99px;background:#E3E7F0;overflow:hidden;margin-top:.5rem}.vs-bar i{display:block;height:100%;background:var(--violet);border-radius:99px}
+.vs-ck{display:flex;flex-wrap:wrap;gap:.15rem .9rem;font-size:.95rem;color:#55525F;margin:.3rem 0}.vs-ck .y{color:#1C6B3A;font-weight:600}
+.vs-m{margin-bottom:.9rem}.vs-a{margin:1.1rem 0 .2rem}.vsw .d-s{margin-top:1.4rem}
+@media (min-width:900px){.vsw .wk{grid-template-columns:1fr 1fr}}
 /* public home page */
 body.home{background:#fff}
 .hp{color:#161C2B;font-size:18px;line-height:1.6;background:#fff}
@@ -723,7 +733,7 @@ function distAbbrOf(ids){
   return DIST_ABBR[d]||String(d).replace(/[^a-z]/gi,"").slice(0,3).toUpperCase().padEnd(3,"X");
 }
 const POST_RULES=[
- [/sandesh prabhari|संदेश प्रभारी/,"SDP"],
+ [/sandesh prabhari|संदेश प्रभारी/,"SDP"],[/vidhan ?sabha|विधानसभा/,"VSP"],
  [/zila panchayat upadhyaksh|जिला पंचायत उपाध्यक्ष/,"ZPU"],[/zila panchayat sadasya|जिला पंचायत सदस्य/,"ZPS"],[/zila panchayat adhyaksh|जिला पंचायत अध्यक्ष/,"ZPA"],
  [/janpad (panchayat )?upadhyaksh|जनपद उपाध्यक्ष/,"JPU"],[/janpad sadasya|जनपद सदस्य/,"JPS"],[/janpad (panchayat )?adhyaksh|जनपद अध्यक्ष/,"JPA"],
  [/pradesh mahamantri|प्रदेश महामंत्री/,"PM"],[/pradesh prabhari|प्रदेश प्रभारी/,"PRP"],[/pradesh adhyaksh|प्रदेश अध्यक्ष/,"PA"],
@@ -1054,7 +1064,7 @@ function stopSubs2(){subs.forEach(u=>{try{u()}catch(_){}});subs=[];stack=[]}
 const USE_INDEX=true, USE_STATS=true, USE_OTP=true, USE_LOGIN=true;
 let baseWrite=false;
 function homePath(){return me&&me.scopePath?me.scopePath.split("/"):["in","cg"]}
-function inArea(){return !me||!me.scope||stack.some(x=>x.id===me.scope)}
+function inArea(){return !me||!me.scope||stack.some(x=>me.scopes.includes(x.id))}
 function outsideArea(){return !demoMode&&!!(me&&me.scope)&&!inArea()}
 function canApprove(){return demoMode||!!(me&&me.role==="admin")}
 /* leaders are made only by an admin, from the panel; everybody else adds voters */
@@ -1132,9 +1142,9 @@ async function onUser(u){
   if(!m||!m.role){me={email,role:null};drawUser();return pendingScreen(email)}
   if(isSuspended(m)){me={email,role:null};drawUser();return suspendedScreen(m)}
   myProfile=undefined; reqLoaded=false;
-  me={email,role:m.role,scope:m.scope||"",scopePath:m.scopePath||"",scopeName:m.scopeName||"",code:m.code||"",name:m.name||"",post:m.post||"",phone:m.phone||"",notice:m.notice===true}; baseWrite=m.role==="admin"||m.role==="editor"; canWrite=baseWrite; myKey=email.replace(/[^A-Za-z0-9_-]/g,"_"); drawUser();
+  me={email,role:m.role,scope:m.scope||"",scopes:Array.isArray(m.scopes)?m.scopes:m.scope?[m.scope]:[],vs:+m.vs||0,scopePath:m.scopePath||"",scopeName:m.scopeName||"",code:m.code||"",name:m.name||"",post:m.post||"",phone:m.phone||"",notice:m.notice===true}; baseWrite=m.role==="admin"||m.role==="editor"; canWrite=baseWrite; myKey=email.replace(/[^A-Za-z0-9_-]/g,"_"); drawUser();
   setStatus(navigator.onLine?"जुड़ रहे हैं…":"ऑफ़लाइन");
-  {const h=decodeURIComponent(location.hash.slice(1)); if(me.scope&&!h.split("/").includes(me.scope)) history.replaceState(null,"","#"+me.scopePath); else if(!me.scope&&!h) history.replaceState(null,"","#in/cg");}
+  {const h0=decodeURIComponent(location.hash.slice(1)), h=/^(in(\/|$)|vs\/\d+$)/.test(h0)?h0:""; if(h0&&!h) history.replaceState(null,"",location.pathname); if(me.scope&&!h.split("/").some(x=>me.scopes.includes(x))) history.replaceState(null,"","#"+homeHash()); else if(!me.scope&&!h) history.replaceState(null,"","#in/cg");}
   await openFromHash();
 }
 const ROLE_HI={admin:"एडमिन",editor:"एडिटर",viewer:"व्यूअर"};
@@ -1154,7 +1164,7 @@ function drawUser(){
   $("#who").textContent=me?me.email+(me.role?" · "+(ROLE_HI[me.role]||me.role)+(me.scope?" · "+me.scopeName:" · पूरा राज्य"):""):"";
   $("#outBtn").hidden=!me; $("#teamBtn").hidden=!(me&&me.role==="admin"&&!me.scope);
   $("#outBtn").textContent="लॉग आउट"; $("#teamBtn").textContent="टीम";
-  const ab=$("#areaBtn"); ab.hidden=!(me&&me.scope); ab.onclick=()=>{location.hash=me.scopePath};
+  const ab=$("#areaBtn"); ab.hidden=!(me&&me.scope); ab.onclick=()=>{location.hash=homeHash()};
 }
 function setupNeeded(){
   setStatus("Setup needed");
@@ -1266,6 +1276,8 @@ async function loadSeed(){
 }
 
 async function openFromHash(){
+  {const v=location.hash.match(/^#vs\/(\d+)$/); if(v&&!demoMode&&me&&me.role){const n=+v[1]; if(n>=1&&n<=90&&(isState()||me.vs===n)) return vsPage(n); history.replaceState(null,"","#"+homeHash()); if(me.vs) return vsPage(me.vs)}}
+  const seq0=++vsSeq;
   const ids=decodeURIComponent(location.hash.slice(1)).split("/").filter(Boolean);
   const path=ids.length?ids:homePath();
   const built=[];
@@ -1297,12 +1309,14 @@ async function openFromHash(){
     return;
   }
   try{if(USE_LOGIN&&!demoMode&&(typeof me==="undefined"||!me||!me.role)) return}catch(_){}
-  stack=built; const fb=$("#findBtn"); if(fb){fb.hidden=false;fb.onclick=findDialog} enter();
+  if(seq0!==vsSeq) return;
+  vsOn=0; stack=built; const fb=$("#findBtn"); if(fb){fb.hidden=false;fb.onclick=findDialog} enter();
   if(myProfile===undefined) loadProfile(); if(!reqLoaded) loadRequests(); termsGate();
 }
 
 function navigate(newStack){stack=newStack;enter()}
 function enter(){
+  vsOn=0; vsSeq++;
   stopSubs();
   canWrite=areaWrite(canWrite);
   curTab=pendingTab||null; pendingTab=null;
@@ -1439,6 +1453,7 @@ function menuDialog(){
   items.push([myIdDialog,"मेरा ID कार्ड",myProfile&&myProfile.status==="approved"?(myProfile.code||""):"साइन अप करके अपना ID पाएँ"]);
   if(!myProfile) items.push([()=>signupDialog(),"साइन अप करें","अपने क्षेत्र से जुड़ें"]);
   if(isState()) items.push([()=>{if(!reqLoaded)loadRequests().then(requestsDialog);else requestsDialog()},"नए सदस्य अनुरोध"+(pendingReqs.length?" ("+pendingReqs.length+")":""),"साइन अप करने वालों को मंज़ूरी दें"]);
+  if(isState()&&!demoMode) items.push([vsBoard,"90 विधानसभा","हर विधानसभा का नेता बनाएँ और उसका काम देखें"]);
   if(canLead()) items.push([leadershipDialog,"नेतृत्व दें","किसी को किसी क्षेत्र का नेता बनाएँ"]);
   if(canApprove()) items.push([dataDialog,"डेटा प्रबंधन","डेटा कहाँ है, सेव हुआ या नहीं, बैकअप"]);
   if(isState()) items.push([orgDialog,"संगठन की जानकारी","नियम और गोपनीयता पेज पर दिखने वाला नाम और संपर्क"]);
@@ -1464,13 +1479,13 @@ let logoN=0;
 function logoSvg(h){const k="g"+(++logoN)+"_";return `<svg viewBox="-35 -15 1140 1140" height="${h}" width="${h}" aria-hidden="true"><circle cx="535" cy="555" r="570" fill="#fff"/>${LOGO_IN.replace(/id="/g,'id="'+k).replace(/url\(#/g,"url(#"+k)}</svg>`}
 function wireShell(){
   $("#abLogo").innerHTML=logoSvg(40);
-  $("#abBack").onclick=()=>{if(stack.length>1) navigate(stack.slice(0,-1))};
+  $("#abBack").onclick=()=>{if(vsOn){location.hash="in/cg";return} if(stack.length>1) navigate(stack.slice(0,-1))};
   $("#abSearch").onclick=()=>{if(db&&stack.length) findDialog()};
   document.querySelectorAll(".bnav button").forEach(b=>b.onclick=()=>{
     const k=b.dataset.nav;
-    if(k==="home"){setNav("home");const h=homePath().join("/");if(decodeURIComponent(location.hash.slice(1))!==h)location.hash=h;else{if(stack.length&&curTab!=="dash"){curTab="dash";applyTab()}window.scrollTo({top:0,behavior:"smooth"})}}
+    if(k==="home"){setNav("home");const h=demoMode?homePath().join("/"):homeHash();if(vsOn&&h==="vs/"+vsOn){vsPage(vsOn);window.scrollTo({top:0})}else if(decodeURIComponent(location.hash.slice(1))!==h)location.hash=h;else{if(stack.length&&curTab!=="dash"){curTab="dash";applyTab()}window.scrollTo({top:0,behavior:"smooth"})}}
     else if(k==="search"){if(db&&stack.length)findDialog()}
-    else if(k==="notices"){if(!stack.length)return;setNav("notices");curTab="notices";applyTab();window.scrollTo({top:0})}
+    else if(k==="notices"){if(!stack.length)return;if(vsOn){const r=document.querySelector("#vsB [data-p]");pendingTab="notices";location.hash=me.vs&&r?r.dataset.p:"in/cg";return}setNav("notices");curTab="notices";applyTab();window.scrollTo({top:0})}
     else if(k==="menu"){menuDialog()}
   });
 }
@@ -2427,11 +2442,12 @@ function findDialog(){
   },{saveLabel:"खोजें"});
 }
 function appointText(d,where){
-  return `नमस्ते ${d.name} जी,\n\nआपको *${where}* में *${d.post||"पदाधिकारी"}* की ज़िम्मेदारी दी गई है।\nनेता ID: ${d.code||"-"}`+(d.login&&d.login!=="none"&&d.email?`\n\nऐप खोलें: https://sangathansetu.in\n“Google से लॉगिन करें” दबाकर यही Gmail चुनें: ${d.email}`:"")+"\n\nसंगठन सेतु";
+  return `नमस्ते ${d.name} जी,\n\nआपको *${where}* में *${d.post||"पदाधिकारी"}* की ज़िम्मेदारी दी गई है।\nनेता ID: ${d.code||"-"}`+(d.login&&d.login!=="none"&&d.email?`\n\nऐप खोलें: https://sangathansetu.in/#login\n“Google से लॉगिन करें” दबाकर यही Gmail चुनें: ${d.email}`:"")+"\n\nसंगठन सेतु";
 }
 /* Give someone the leadership of an area: who, where, then the post itself in the usual form. */
 async function leadershipDialog(){
   if(!canLead()) return;
+  if(vsOn&&me.vs){const b=$("#vsL"); if(b) b.click(); else toast("पहले राज्य एडमिन आपके इलाके चुनेंगे।"); return}
   let people=[]; const here=stack.map(x=>x.id);
   if(!demoMode&&me&&!me.scope){try{people=(await db.collection("members").get()).docs.map(d=>Object.assign({email:d.id},d.data())).filter(m=>m.name&&!m.code&&m.email!==me.email).sort((a,b)=>a.name.localeCompare(b.name))}catch(_){}}
   if(demoMode) people=[{email:"namuna@gmail.com",name:"Namuna Sadasya (DEMO)",phone:"9876500000",scopePath:"in/cg/raipur/abhanpur/rampur-demo",scopeName:"Rampur"}];
@@ -2471,6 +2487,7 @@ async function leadershipDialog(){
   const at=(v,i)=>here[i]||""; if(at(0,2)){D.value=at(0,2); await fillB(); if(at(0,3)){B.value=at(0,3); await fillG(); if(at(0,4)) G.value=at(0,4)}}
 }
 function postDialog(p,pre){
+  if(p&&p.vs&&!demoMode){if(isState()) return vsDialog(+p.vs); return openDlg(`<h3>${esc(p.name)}</h3><p>${esc(p.post||"")} · विधानसभा ${esc(vsName(+p.vs))}<br><span class="hint">${esc([p.code,p.phone].filter(Boolean).join(" · "))}</span></p><p class="hint">इन्हें सिर्फ़ राज्य एडमिन बदल सकते हैं।</p>`,null)}
   pre=pre||{};
   const n=cur(), sug=POSTS[n.type]||[];
   const lvl=p?p.level:(posts&&posts.length?2:1);
@@ -2819,6 +2836,206 @@ async function drawFamilyBox(v){
     }catch(e){toast(errMsg(e))}
   };
 }
+/* ===================== Assembly leaders: one person over the blocks, panchayats and wards that make up a seat ===================== */
+let vsOn=0, vsSeq=0;
+const VS_POST="विधानसभा प्रभारी";
+function homeHash(){return me&&me.vs?"vs/"+me.vs:homePath().join("/")}
+function vsName(ac){return pad3(ac)+" "+(AC_LIST[ac-1]||"")}
+function vsDists(ac){return Object.keys(DIST_AC).filter(d=>DIST_AC[d].includes(ac))}
+function distHi(d){const x=MASTER.d.find(y=>y[0]===d);return x?(x[2]||x[1]):d}
+function vsClash(a,b){return a===b||a.startsWith(b+"/")||b.startsWith(a+"/")}
+function vsDoc(ac){return db.doc("vs/"+ac)}
+async function vsAll(){const o={};(await db.collection("vs").get()).docs.forEach(d=>{o[+d.id]=d.data()});return o}
+/* what a login for these areas may reach */
+function vsAccess(ac,u){const ups=[];u.forEach(x=>x.p.split("/").slice(0,-1).forEach(i=>{if(!ups.includes(i))ups.push(i)}));
+  return {scope:"ac-"+pad3(ac),vs:ac,scopes:u.map(x=>x.id),ups,scopePath:u[0].p.split("/").slice(0,3).join("/"),scopeName:"विधानसभा "+vsName(ac)}}
+function vsLeadBad(l){
+  if(!l.name) return "नेता का नाम लिखें।"; if(!phoneOk(l.phone)) return "सही मोबाइल नंबर लिखें (10 अंक)।"; if(!emailId(l.email)) return "सही Gmail लिखें। लॉगिन इसी से होगा।";
+  return ""}
+/* saves the areas and, when the person is complete, the post, the code and the login */
+async function vsCommit(ac,u,l,old,opt){
+  opt=opt||{}; old=old||{}; const was=old.lead||{};
+  for(const x of u){const q=x.p.split("/"); await ensureUnit(q,{where:["Chhattisgarh",distHi(q[2]),"",x.n].join(" / ")})}
+  if(!l||!l.name||!u.length){await vsDoc(ac).set({ac,u,lead:l&&l.name?Object.assign({},l,{code:was.code||"",ref:was.ref||""}):(was.code?was:null),at:Date.now()}); return "area"}
+  const gm=emailId(l.email), mref=db.doc("members/"+gm);
+  if(gm===me.email) throw new Error("यह आपका अपना Gmail है। नेता का Gmail लिखें।");
+  const ex=await mref.get(); if(ex.exists&&ex.data().postRef!==was.ref){const m=ex.data();
+    if(m.role==="admin"&&!m.scope) throw new Error("यह Gmail पूरे राज्य के एडमिन का है।");
+    if(opt.bulk) throw new Error("यह Gmail पहले से “"+(m.post||"सदस्य")+", "+(m.scopeName||"")+"” है। इसे एक-एक करके बदलें।");
+    if(!confirm("यह Gmail पहले से “"+(m.post||"सदस्य")+", "+(m.scopeName||"")+"” है। आगे बढ़ने पर इनका पुराना अधिकार हटकर विधानसभा का मिलेगा। बदलें?")) throw new Error("कुछ नहीं बदला।")}
+  const A=vsAccess(ac,u), d=A.scopePath.split("/")[2], ref=was.ref?db.doc(was.ref):db.collection("tree/cg/kids/"+d+"/posts").doc();
+  const prev=was.ref?await ref.get():null, p=prev&&prev.exists?prev.data():null, now=Date.now();
+  const data=Object.assign({},p||{createdAt:now,party:"",note:"",level:2,declV:DECL_V,declAt:now,declBy:viewerKey(),declByName:myLabel()},{name:l.name,post:l.post||VS_POST,phone:normPhone(l.phone),email:gm,ac,vs:ac,login:"admin",loginId:gm});
+  const info=c=>({code:c,name:data.name,post:data.post,ac,phone:data.phone,level:data.level,path:"in/cg/"+ref.path.split("/")[3],where:"Chhattisgarh / "+distHi(d)+" / विधानसभा "+vsName(ac),postId:ref.id,email:gm,at:now});
+  if(!p||!p.code) data.code=await allocCode(ac,info,{dist:distAbbrOf(["in","cg",d]),post:"vidhan sabha prabhari"});
+  await ref.set(data);
+  if(p&&p.code){try{await db.doc("codes/"+p.code).set(info(p.code),{merge:true})}catch(_){}}
+  if(p&&p.loginId&&p.loginId!==gm){const o=await db.doc("members/"+p.loginId).get(); if(o.exists&&o.data().postRef===ref.path) await db.doc("members/"+p.loginId).delete()}
+  await mref.set(Object.assign({role:"admin",notice:false,name:data.name,post:data.post,code:data.code,phone:data.phone,viaPost:true,postRef:ref.path,addedBy:me.email,addedAt:now},A));
+  await vsDoc(ac).set({ac,u,lead:{name:data.name,post:data.post,phone:data.phone,email:gm,code:data.code,ref:ref.path},at:now});
+  if(!p) applyStats(["in","cg",d],lDelta(data,1,3));
+  audit(p?"विधानसभा नेता बदला":"विधानसभा नेता बनाया",{name:data.name,note:vsName(ac)+" · "+data.code,anc:["in","cg",d],where:distHi(d)});
+  return data;
+}
+async function vsRemove(ac,old){
+  const w=old.lead||{}; if(w.ref){const r=db.doc(w.ref), s=await r.get();
+    const o=w.email?await db.doc("members/"+w.email).get():null; if(o&&o.exists&&o.data().postRef===w.ref) await db.doc("members/"+w.email).delete();
+    if(s.exists){await r.delete(); applyStats(["in","cg",w.ref.split("/")[3]],lDelta({ac},-1,3))}
+    if(w.code){try{await db.doc("codes/"+w.code).update({removed:true})}catch(_){}}}
+  await vsDoc(ac).set({ac,u:old.u||[],lead:null,at:Date.now()}); audit("विधानसभा नेता हटाया",{name:w.name||"",note:vsName(ac)+" · "+(w.code||"")});
+}
+function vsState(x){const l=x&&x.lead, u=x&&x.u&&x.u.length; return l&&l.code?"ok":l&&l.name?(u?"ready":"area"):u?"name":"none"}
+const VS_ST={ok:"नेता बन गया",ready:"नाम जाँचकर सेव करें",area:"इलाका चुनना बाकी",name:"नेता का नाम बाकी",none:"शुरू नहीं हुआ"};
+let vsF="all", vsQ="";
+/* the state admin's list of all 90 seats */
+async function vsBoard(){
+  let M; try{M=await vsAll()}catch(e){return toast(e&&e.code==="permission-denied"?"पहले Firebase में नए नियम (संस्करण 4) लगाएँ।":errMsg(e))}
+  const R=AC_LIST.map((_,i)=>({ac:i+1,st:vsState(M[i+1]),x:M[i+1]||{}})), ok=R.filter(r=>r.st==="ok").length;
+  openDlg(`<h3>90 विधानसभा</h3><div class="d-n"><div><b>${ok}<small> / 90</small></b><span>नेता बन गए</span></div><div><b>${R.filter(r=>["ready","area"].includes(r.st)).length}</b><span>नाम आ गया, काम बाकी</span></div><div><b>${R.filter(r=>["name","none"].includes(r.st)).length}</b><span>नाम बाकी</span></div></div>
+    <div class="d-a" style="margin:.2rem 0 .9rem"><button class="btn" type="button" id="vbT">नाम भरने की सूची उतारें</button><button class="btn" type="button" id="vbI">भरी हुई सूची डालें</button></div>
+    <input type="search" class="pk-q" id="vbQ" placeholder="विधानसभा, जिला या नेता का नाम खोजें" aria-label="विधानसभा खोजें" value="${esc(vsQ)}"><div class="wk-f" id="vbF" style="margin:.6rem 0"></div><div id="vbL"></div>`,null);
+  const draw=()=>{const q=vsQ.trim().toLowerCase();
+    $("#vbF").innerHTML=[["all","सभी",90]].concat(Object.keys(VS_ST).map(k=>[k,VS_ST[k],R.filter(r=>r.st===k).length])).filter(x=>x[2]).map(([k,t,c])=>`<button type="button" aria-pressed="${vsF===k}" data-f="${k}">${t} <b>${c}</b></button>`).join("");
+    const L=R.filter(r=>(vsF==="all"||r.st===vsF)&&(!q||(vsName(r.ac)+" "+vsDists(r.ac).map(d=>d+" "+distHi(d)).join(" ")+" "+((r.x.lead||{}).name||"")).toLowerCase().includes(q)));
+    $("#vbL").innerHTML=L.map(r=>`<button type="button" class="menu-i vs-i" data-ac="${r.ac}"><span>${esc(vsName(r.ac))}</span><small>${esc(vsDists(r.ac).map(distHi).join(", "))}${r.x.lead&&r.x.lead.name?" · "+esc(r.x.lead.name):""}${r.x.u&&r.x.u.length?" · "+r.x.u.length+" इलाके":""}</small><span class="vs-s ${r.st}">${VS_ST[r.st]}</span></button>`).join("")||'<p class="empty">कुछ नहीं मिला।</p>';
+    $("#vbF").querySelectorAll("button").forEach(b=>b.onclick=()=>{vsF=b.dataset.f;draw()});
+    $("#vbL").querySelectorAll("button").forEach(b=>b.onclick=()=>{dlg.close();setTimeout(()=>vsDialog(+b.dataset.ac,M),60)})};
+  $("#vbQ").oninput=e=>{vsQ=e.target.value;draw()}; draw();
+  $("#vbT").onclick=()=>saveCsv("90_Vidhan_Sabha_Neta.csv",["विधानसभा नंबर","विधानसभा","जिला","नेता का नाम","पद","मोबाइल","Gmail"],R.map(r=>{const l=r.x.lead||{};return [r.ac,AC_LIST[r.ac-1],vsDists(r.ac).map(distHi).join(", "),l.name||"",l.post||VS_POST,l.phone||"",l.email||""]}));
+  $("#vbI").onclick=()=>{dlg.close();setTimeout(()=>vsImport(M),60)};
+}
+/* which blocks, towns, panchayats and wards belong to the seat */
+function vsPicker(el,ac,M,u){
+  const others=Object.keys(M).filter(k=>+k!==ac).flatMap(k=>(M[k].u||[]).map(x=>({ac:+k,p:x.p}))), D=vsDists(ac); let d=D[0], kids=null, openId="", sub=null, q="", seq=0;
+  const has=p=>u.some(x=>x.p===p), taken=p=>{const o=others.find(x=>vsClash(x.p,p));return o?o.ac:0};
+  const load=async()=>{const s=++seq; kids=null; openId=""; draw(); let st=[]; try{st=(await db.collection("tree/"+d+"/kids").get()).docs.map(x=>Object.assign({id:x.id},x.data()))}catch(_){}
+    if(s!==seq) return; const L=st.slice(); (MASTER.b[d]||[]).forEach(b=>{if(!L.some(k=>k.id===b[0]||(k.type==="block"&&String(k.name).toLowerCase()===b[1].toLowerCase()))) L.push({id:b[0],name:b[1],nameHi:b[2],type:"block"})});
+    MASTER.m.filter(x=>x[0]===d).forEach(m=>{if(!L.some(k=>k.id===m[1])) L.push({id:m[1],name:m[2],nameHi:m[3],type:"nagar_nigam",wardCount:+m[4]||0})}); kids=L.sort((a,b)=>(a.type==="block"?0:1)-(b.type==="block"?0:1)||String(a.nameHi||a.name).localeCompare(String(b.nameHi||b.name),"hi")); draw()};
+  const openKid=async k=>{if(openId===k.id){openId="";draw();return} openId=k.id; q=""; sub=null; draw();
+    if(k.type!=="block"){sub=Array.from({length:Math.min(300,+k.wardCount||0)},(_,i)=>({id:k.id+"~w"+(i+1),n:"वार्ड "+(i+1)+((k.wardNames||{})[i+1]?" · "+k.wardNames[i+1]:"")}));draw();return}
+    let st=[]; try{st=(await db.collection("tree/"+k.id+"/kids").get()).docs.map(x=>Object.assign({id:x.id},x.data()))}catch(_){}
+    if(openId!==k.id) return; sub=st.concat(gpVirtuals(Object.assign({parent:d},k),st)).map(x=>({id:x.id,n:x.nameHi||x.name,e:x.name})).sort((a,b)=>a.n.localeCompare(b.n,"hi")); draw()};
+  const nm=k=>(k.nameHi||k.name), set=(p,n,on)=>{for(let i=u.length-1;i>=0;i--) if(vsClash(u[i].p,p)) u.splice(i,1); if(on) u.push({id:p.split("/").pop(),p,n})};
+  function draw(){
+    const keep=el.querySelector(".vs-sub")?.scrollTop||0;
+    el.innerHTML=`<div class="hint" style="margin-bottom:.4rem">${u.length?`<b>${u.length} चुने:</b> ${esc(u.slice(0,12).map(x=>x.n).join(", "))}${u.length>12?" और "+(u.length-12):""}`:"अभी कोई इलाका नहीं चुना।"}</div>
+      ${D.length>1?`<label style="display:block;margin:.5rem 0">जिला<select id="vpD">${D.map(x=>`<option value="${x}" ${x===d?"selected":""}>${esc(distHi(x))}</option>`).join("")}</select></label>`:""}
+      ${!kids?'<p class="empty">सूची ला रहे हैं…</p>':kids.map(k=>{const p="in/cg/"+d+"/"+k.id, t=taken(p), part=u.filter(x=>x.p.startsWith(p+"/")).length, whole=has(p), full=t&&others.some(x=>x.p===p);
+        return `<div class="vs-k"><label><input type="checkbox" data-w="${esc(k.id)}" ${whole?"checked":""} ${t?"disabled":""}><span><b>${esc(nm(k))}</b><small>${k.type==="block"?"पूरा ब्लॉक":"पूरा शहर"}${t?" · "+(full?"":"कुछ हिस्सा ")+"विधानसभा "+esc(vsName(t))+" में है":part?" · "+part+" हिस्से चुने":""}</small></span></label>${full||whole?"":`<button type="button" class="btn ghost" data-o="${esc(k.id)}" aria-expanded="${openId===k.id}">${openId===k.id?"बंद करें":k.type==="block"?"पंचायत चुनें":"वार्ड चुनें"}</button>`}</div>${openId===k.id?`<div class="vs-sb">${sub===null?'<p class="empty">सूची ला रहे हैं…</p>':!sub.length?'<p class="empty">इस जगह के नीचे की सूची अभी नहीं है।</p>':`<input type="search" class="pk-q" id="vpQ" placeholder="नाम खोजें" aria-label="नाम खोजें" value="${esc(q)}"><div class="vs-sub">${sub.filter(x=>!q||(x.n+" "+(x.e||"")).toLowerCase().includes(q.toLowerCase())).map(x=>{const sp=p+"/"+x.id, tk=taken(sp);return `<label><input type="checkbox" data-s="${esc(sp)}" data-n="${esc(x.n)}" ${has(sp)?"checked":""} ${tk?"disabled":""}><span>${esc(x.n)}${tk?` <small>विधानसभा ${esc(vsName(tk))}</small>`:""}</span></label>`}).join("")}</div>`}</div>`:""}`}).join("")}`;
+    const s=el.querySelector(".vs-sub"); if(s) s.scrollTop=keep;
+    const ds=el.querySelector("#vpD"); if(ds) ds.onchange=()=>{d=ds.value;load()};
+    el.querySelectorAll("[data-w]").forEach(b=>b.onchange=()=>{const k=kids.find(x=>x.id===b.dataset.w);set("in/cg/"+d+"/"+k.id,nm(k),b.checked);if(b.checked)openId="";draw()});
+    el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>openKid(kids.find(x=>x.id===b.dataset.o)));
+    el.querySelectorAll("[data-s]").forEach(b=>b.onchange=()=>{set(b.dataset.s,b.dataset.n,b.checked);draw()});
+    const sq=el.querySelector("#vpQ"); if(sq) sq.oninput=()=>{q=sq.value;draw();const z=el.querySelector("#vpQ");z.focus();z.setSelectionRange(q.length,q.length)};
+  }
+  load();
+}
+async function vsDialog(ac,M){
+  if(!isState()||demoMode) return;
+  if(!M){try{M=await vsAll()}catch(e){return toast(errMsg(e))}}
+  const X=M[ac]||{}, l=X.lead||{}, u=(X.u||[]).map(x=>Object.assign({},x)), made=!!l.code;
+  openDlg(`<h3>विधानसभा ${esc(vsName(ac))}</h3><p class="hint" style="margin:-.5rem 0 .9rem">${esc(vsDists(ac).map(distHi).join(", "))}${made?" · नेता ID "+esc(l.code):""}</p>
+    ${made?`<div class="d-a" style="margin:0 0 1rem"><button class="btn" type="button" id="vdO">काम देखें</button><a class="btn wa" href="${esc(waLink(appointText({name:l.name,post:l.post,code:l.code,login:"admin",email:l.email},"विधानसभा "+vsName(ac)),l.phone))}" target="_blank" rel="noopener">WhatsApp पर बताएँ</a></div>`:""}
+    <div class="fields"><label class="full">नेता का नाम<input id="vdN" value="${esc(l.name||"")}" autocomplete="off"></label><label class="full">पद<input id="vdP" value="${esc(l.post||VS_POST)}" autocomplete="off"></label>
+    <label>मोबाइल<input id="vdM" inputmode="tel" value="${esc(l.phone||"")}" placeholder="10 अंक"></label><label>Gmail (लॉगिन के लिए)<input id="vdG" type="email" autocapitalize="none" autocomplete="off" value="${esc(l.email||"")}" placeholder="name@gmail.com"></label></div>
+    <h4 class="dp-h">इस विधानसभा के इलाके</h4><p class="hint" style="margin:0 0 .6rem">नेता सिर्फ़ इन्हीं इलाकों में काम कर सकेगा। जो ब्लॉक दो विधानसभा में बँटा है, उसकी पंचायतें अलग से चुनें।</p><div id="vdA"></div>
+    ${made?"":`<div style="margin-top:1rem">${noticeBox("leader")}<div class="decl"><label class="ck"><input id="vdC" type="checkbox" style="width:1.3rem;height:1.3rem;min-height:0;flex:none;margin-top:.15rem"><span>नेता को यह बताया है और उन्होंने अपनी जानकारी दर्ज करने की सहमति दी है। *</span></label></div></div>`}`,
+  async()=>{
+    const L={name:val("vdN"),post:val("vdP")||VS_POST,phone:val("vdM"),email:val("vdG")}, any=L.name||L.phone||L.email, err=m=>{$("#dErr").textContent=m;return false};
+    if(!any&&!u.length) return err("नेता का नाम भरें या इलाके चुनें।");
+    if(made&&!any) return err("नेता हटाना हो तो नीचे “हटाएँ” दबाएँ।");
+    if(any){const b=vsLeadBad(L); if(b) return err(b); if(!u.length) return err("कम से कम एक इलाका चुनें। इलाके के बिना नेता को लॉगिन नहीं मिलेगा।"); if(!made&&!$("#vdC").checked) return err("नेता की सहमति लेकर टिक लगाएँ।")}
+    let r; try{r=await vsCommit(ac,u,any?L:null,X)}catch(e){if(e&&e.code) throw e; return err(e.message)}
+    if(r==="area"){toast("इलाके सेव हुए। अब नेता का नाम भर सकते हैं।");setTimeout(vsBoard,80);return}
+    toast(made?"बदलाव सेव हुआ":r.name+" विधानसभा नेता बन गए"); setTimeout(()=>vsDialog(ac),80);
+  },made?{del:async()=>{await vsRemove(ac,X)},delConfirm:l.name+" को इस विधानसभा से हटाएँ? इनका लॉगिन बंद हो जाएगा। इलाके और मतदाता बने रहेंगे।"}:{});
+  vsPicker($("#vdA"),ac,M,u); const o=$("#vdO"); if(o) o.onclick=()=>{dlg.close();location.hash="vs/"+ac};
+}
+function vsParse(rows){
+  const f=(h,re)=>h.findIndex(c=>re.test(String(c))); let i=rows.findIndex(r=>f(r,/gmail|email|ईमेल/i)>=0&&f(r,/नाम|name/i)>=0); if(i<0) return null;
+  const h=rows[i], c={ac:f(h,/नंबर|number|no\b|क्रमांक/i),n:f(h,/नेता.*नाम|leader|^\s*नाम\s*$|^name$/i),o:f(h,/पद|post/i),m:f(h,/मोबाइल|mobile|phone|फ़ोन/i),g:f(h,/gmail|email|ईमेल/i)};
+  if(c.ac<0||c.n<0||c.m<0) return null; const s=(r,k)=>k<0?"":String(r[k]==null?"":r[k]).trim();
+  return rows.slice(i+1).map(r=>({ac:parseInt(s(r,c.ac)),name:s(r,c.n).slice(0,80),post:s(r,c.o).slice(0,60)||VS_POST,phone:s(r,c.m).replace(/\.0$/,""),email:s(r,c.g)})).filter(r=>r.ac>=1&&r.ac<=90&&r.name);
+}
+function vsImport(M){
+  let L=null;
+  openDlg(`<h3>भरी हुई सूची डालें</h3><p class="hint" style="margin:-.5rem 0 .9rem">वही फ़ाइल डालें जो “नाम भरने की सूची उतारें” से मिली थी। जिन विधानसभा के इलाके चुने जा चुके हैं, उनके नेता तुरंत बनेंगे। बाकी के नाम सेव रहेंगे, इलाका चुनते ही बन जाएँगे।</p>
+    <div class="fields"><label class="full">Excel या CSV फ़ाइल<input type="file" id="viF" accept=".xlsx,.xls,.csv,text/csv"></label></div><div id="viP"></div>
+    <div class="decl"><label class="ck"><input id="viC" type="checkbox" style="width:1.3rem;height:1.3rem;min-height:0;flex:none;margin-top:.15rem"><span>सूची के सभी नेताओं को बताया है और उन्होंने अपनी जानकारी दर्ज करने की सहमति दी है। *</span></label></div>`,
+  async()=>{
+    if(!L||!L.length){$("#dErr").textContent="पहले सही फ़ाइल चुनें।";return false}
+    if(!$("#viC").checked){$("#dErr").textContent="नेताओं की सहमति लेकर टिक लगाएँ।";return false}
+    const out={made:0,wait:0,same:0,bad:[]}, P=$("#viP"); let i=0;
+    for(const r of L){P.innerHTML=`<p class="hint">${++i} / ${L.length} चल रहा है… यह पन्ना बंद न करें।</p>`; const X=M[r.ac]||{};
+      if(X.lead&&X.lead.code){out.same++;continue} if(r.bad){out.bad.push(vsName(r.ac)+": "+r.bad);continue}
+      try{if((X.u||[]).length){await vsCommit(r.ac,X.u,r,X,{bulk:true});out.made++}else{await vsDoc(r.ac).set({ac:r.ac,u:[],lead:{name:r.name,post:r.post,phone:normPhone(r.phone),email:emailId(r.email),code:"",ref:""},at:Date.now()});out.wait++}}catch(e){out.bad.push(vsName(r.ac)+": "+(e.code?errMsg(e):e.message))}}
+    setTimeout(()=>{openDlg(`<h3>सूची का नतीजा</h3><div class="d-n"><div><b>${out.made}</b><span>नेता बन गए</span></div><div><b>${out.wait}</b><span>इलाका चुनना बाकी</span></div><div><b>${out.bad.length}</b><span>नहीं हुए</span></div></div>${out.same?`<p class="hint">${out.same} विधानसभा में नेता पहले से थे, उन्हें नहीं बदला।</p>`:""}${out.bad.length?`<ul>${out.bad.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<button class="btn primary" type="button" id="viB">90 की सूची देखें</button>`,null);$("#viB").onclick=()=>{dlg.close();setTimeout(vsBoard,60)}},80);
+  },{saveLabel:"सूची डालें"});
+  $("#viF").onchange=async e=>{const f=e.target.files[0]; L=null; if(!f) return; $("#dErr").textContent=""; $("#viP").innerHTML='<p class="hint">फ़ाइल पढ़ रहे हैं…</p>';
+    try{L=vsParse(await readTable(f))}catch(x){L=null}
+    if(!L||!L.length){$("#viP").innerHTML='<p class="err">इस फ़ाइल में भरे हुए नाम नहीं मिले। “नाम भरने की सूची उतारें” वाली फ़ाइल ही भरकर डालें।</p>';return}
+    const ge={},ae={}; L.forEach(r=>{r.bad=vsLeadBad(r); const g=emailId(r.email); if(!r.bad&&ge[g]) r.bad="यही Gmail "+vsName(ge[g])+" में भी है"; ge[g]=ge[g]||r.ac; if(!r.bad&&ae[r.ac]) r.bad="यह विधानसभा सूची में दो बार है"; ae[r.ac]=1});
+    const B=L.filter(r=>r.bad); $("#viP").innerHTML=`<div class="vstat ${B.length?"":"ok"}">${L.length} नाम मिले, ${L.length-B.length} सही हैं${B.length?", "+B.length+" में गलती है और वे छोड़ दिए जाएँगे":""}।</div>${B.length?`<ul>${B.slice(0,20).map(r=>`<li>${esc(vsName(r.ac))}, ${esc(r.name)}: ${esc(r.bad)}</li>`).join("")}</ul>`:""}`};
+}
+/* ---- the leader's own page: what is strong, what is weak, what to do next ---- */
+const VS_CK=[["नेता",r=>r.l>0],["मतदाता",r=>r.t>0],["आधे से संपर्क",r=>r.t>0&&r.c*2>=r.t],["आधे सत्यापित",r=>r.t>0&&r.v*2>=r.t]];
+function vsTasks(R){
+  const T=[]; R.forEach(r=>{
+    if(!r.l) T.push([1,r,"नेता बनाएँ","यहाँ अभी कोई नेता नहीं है","lead"]);
+    else if(!r.t) T.push([2,r,"पहले मतदाता जोड़ें","नेता है, पर मतदाता एक भी नहीं","units"]);
+    else if(r.at&&Date.now()-r.at>14*864e5) T.push([3,r,"नेता से बात करें","14 दिन से यहाँ कोई काम नहीं हुआ","leaders"]);
+    else if(r.c*2<r.t) T.push([4,r,"लोगों से संपर्क करें",(r.t-r.c)+" मतदाताओं से अभी संपर्क नहीं","report"]);
+    else if(r.v*2<r.t) T.push([5,r,"मतदाता जाँचें",(r.t-r.v)+" की जाँच बाकी है","report"])});
+  return T.sort((a,b)=>a[0]-b[0]||b[1].t-a[1].t);
+}
+async function vsPage(ac){
+  const s=++vsSeq, tok=authSeq; stopSubs(); vsOn=ac; const gone=()=>s!==vsSeq||tok!==authSeq||vsOn!==ac;
+  const nodes=await Promise.all(["root/kids/in","in/kids/cg"].map(p=>db.doc("tree/"+p).get().catch(()=>null))); if(gone()) return;
+  stack=["in","cg"].map((id,i)=>Object.assign({id,parent:i?"in":"root",name:i?"Chhattisgarh":"India",nameHi:i?"छत्तीसगढ़":"",type:i?"state":"country"},nodes[i]&&nodes[i].exists?nodes[i].data():{}));
+  canWrite=baseWrite; posts=null;kids=null;voters=null;curTab="dash";noticeMap={};
+  {const f=$("#fab"),bk=$("#abBack"),lg=$("#abLogo"),sb=$("#abSub"); if(f) f.hidden=true; if(bk) bk.hidden=!isState(); if(lg) lg.style.display=isState()?"none":""; if(sb) sb.textContent="विधानसभा "+vsName(ac); setNav("home")}
+  app.innerHTML=`<div class="wrap vsw"><div class="band">${mapShape()}<div class="head"><div><span class="kind">विधानसभा ${pad3(ac)}</span><h1>${esc(AC_LIST[ac-1])}</h1><div class="hint" id="vsH">${esc(vsDists(ac).map(distHi).join(", "))}</div></div></div></div><div class="bd"><div id="welcome"></div><div id="vsB"><p class="empty">आपके इलाकों की गिनती ला रहे हैं…</p></div></div></div>`;
+  setStatus(navigator.onLine?"चालू":"ऑफ़लाइन"); if(myProfile===undefined) loadProfile(); if(!reqLoaded) loadRequests(); termsGate();
+  let X=null, R=[], N=[];
+  try{
+    const d=await vsDoc(ac).get(); X=d.exists?d.data():{u:[]}; const u=X.u||[];
+    for(let i=0;i<u.length;i+=12) R.push(...await Promise.all(u.slice(i,i+12).map(async x=>{const A=await kidStats(x.id,x.p.split("/").length-1),z=v=>Math.max(0,v||0),t=z(A.t);return {id:x.id,p:x.p,n:x.n,l:z(A.lt),t,c:Math.max(0,t-z((A.lean||{}).u)),v:z(A.vt),f:z(A.fam),at:A.at||0}})));
+    const ups=[["in","cg"]].concat(vsDists(ac).filter(k=>u.some(x=>x.p.startsWith("in/cg/"+k+"/"))).map(k=>["cg",k]));
+    N=(await Promise.all(ups.map(async([a,b])=>{try{return (await db.collection("tree/"+a+"/kids/"+b+"/notices").orderBy("at","desc").limit(3).get()).docs.map(q=>Object.assign({_id:q.id,_unit:{id:b,parent:a}},q.data()))}catch(_){return []}}))).flat().sort((a,b)=>(b.at||0)-(a.at||0));
+  }catch(e){if(!gone()) $("#vsB").innerHTML=`<p class="empty">${esc(errMsg(e))}</p>`;return}
+  if(gone()) return;
+  if(X.lead&&X.lead.name) $("#vsH").textContent=[X.lead.name,X.lead.post].filter(Boolean).join(", ");
+  const sum=k=>R.reduce((a,r)=>a+r[k],0), done=R.reduce((a,r)=>a+VS_CK.filter(c=>c[1](r)).length,0), all=R.length*VS_CK.length, pc=all?Math.round(done/all*100):0, T=vsTasks(R), nt=N[0];
+  if(!R.length){$("#vsB").innerHTML=`<div class="d-c"><b>इस विधानसभा के इलाके अभी नहीं चुने गए हैं।</b><p class="hint" style="margin:.3rem 0 0">${isState()?"":"राज्य एडमिन से कहें कि आपके इलाके चुन दें।"}</p>${isState()?'<button class="btn primary" type="button" id="vsE" style="margin-top:.8rem">इलाके चुनें</button>':""}</div>`; const e=$("#vsE"); if(e) e.onclick=()=>vsDialog(ac); return}
+  const row=r=>{const k=VS_CK.map(c=>c[1](r)), n=k.filter(Boolean).length;return `<button type="button" class="wk-r" data-p="${esc(r.p)}" data-tab="dash"><span class="wk-h"><b>${esc(r.n)}</b><span class="wk-s ${n===4?"on":n<2?"nolead":"novoter"}">${n===4?"मज़बूत":n<2?"कमज़ोर":"बीच में"}</span></span><span class="vs-ck">${VS_CK.map((c,i)=>`<span class="${k[i]?"y":""}">${k[i]?"✓":"○"} ${c[0]}</span>`).join("")}</span><span class="wk-d">${r.l} नेता · ${r.t} मतदाता${r.f?" · "+r.f+" परिवार":""}${r.at?" · पिछला काम "+esc(fmtDate(r.at)):""}</span></button>`};
+  $("#vsB").innerHTML=`<div class="d-c vs-m"><div class="vs-mh"><b>क्षेत्र की मज़बूती</b><strong>${pc}%</strong></div><div class="vs-bar" role="img" aria-label="${pc} प्रतिशत"><i style="width:${pc}%"></i></div><p class="hint" style="margin:.5rem 0 0">हर इलाके में 4 बातें देखी जाती हैं: नेता हो, मतदाता जुड़े हों, आधे लोगों से संपर्क हो, आधे सत्यापित हों। ${all} में से ${done} पूरी हैं।</p></div>
+    <div class="d-n"><div><b>${sum("l")}</b><span>नेता</span></div><div><b>${sum("t")}</b><span>मतदाता</span></div><div><b>${R.length}</b><span>इलाके</span></div></div>
+    <section class="d-s"><h2>अब यह करें</h2>${T.length?`<div class="d-c s-l">${T.slice(0,5).map(([,r,t,why,tab],i)=>`<button type="button" class="s-r" data-p="${esc(r.p)}" data-tab="${tab}"><span class="s-n">${i+1}</span><span class="s-t"><b>${esc(r.n)}: ${t}</b><small>${esc(why)}</small></span><span class="s-g">›</span></button>`).join("")}</div>${T.length>5?`<p class="hint" style="margin:.5rem 0 0">इनके बाद ${T.length-5} काम और हैं।</p>`:""}`:'<div class="d-c"><b>बहुत बढ़िया!</b> सभी इलाके मज़बूत हैं। अब बची हुई पंचायतों और वार्ड में मतदाता बढ़ाएँ।</div>'}</section>
+    <div class="n-b vs-a"><button class="btn primary" type="button" id="vsL">नेता बनाएँ</button><button class="btn" type="button" id="vsN">पूरी विधानसभा को सूचना भेजें</button>${isState()?'<button class="btn" type="button" id="vsE">नेता और इलाके बदलें</button>':""}</div>
+    <section class="d-s"><h2>आपके इलाके</h2><div class="wk">${R.slice().sort((a,b)=>VS_CK.filter(c=>c[1](a)).length-VS_CK.filter(c=>c[1](b)).length||b.t-a.t).map(row).join("")}</div><p class="hint" style="margin:.5rem 0 0">कमज़ोर इलाके ऊपर हैं। इलाका खोलकर “काम की स्थिति” में उसकी हर पंचायत या वार्ड दिखेगा।</p></section>
+    <section class="d-s"><h2>ऊपर से ताज़ा सूचना</h2><div class="d-c">${nt?`<b class="d-nt">${nt.urgent?'<span class="badge red">ज़रूरी</span> ':""}${esc(nt.title)}</b><p class="d-np">${esc(String(nt.body||"").slice(0,300))}</p><div class="hint">${esc([nt.fromName,nt.unitName].filter(Boolean).join(" · "))} · ${esc(fmtDate(nt.at))}</div><div class="n-b"><a class="btn wa" href="${esc(waLink(noticeText(nt)))}" target="_blank" rel="noopener">WhatsApp पर भेजें</a></div>`:'<p class="d-e">अभी कोई सूचना नहीं है।</p>'}</div></section>`;
+  $("#vsB").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>vsGo(b.dataset.p,b.dataset.tab));
+  $("#vsL").onclick=()=>vsPick(R); $("#vsN").onclick=()=>vsNotice(ac,X.u); {const e=$("#vsE"); if(e) e.onclick=()=>vsDialog(ac)}
+}
+function vsGo(p,tab){const lead=tab==="lead"; pendingTab=lead?"leaders":tab==="dash"?null:tab; location.hash=p;
+  if(lead) (async()=>{const id=p.split("/").pop(); for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,150)); if(!vsOn&&cur()&&cur().id===id&&posts!==null) break} if(!vsOn&&cur()&&cur().id===id&&canLead()&&!dlg.open) postDialog(null)})()}
+function vsPick(R){
+  openDlg(`<h3>किस इलाके का नेता बनाना है?</h3><p class="hint" style="margin:-.5rem 0 .6rem">ऊपर वे इलाके हैं जहाँ अभी नेता नहीं है। किसी एक पंचायत या वार्ड का नेता बनाना हो तो पहले उसका ब्लॉक या शहर खोलें।</p>${R.slice().sort((a,b)=>(a.l>0)-(b.l>0)).map(r=>`<button type="button" class="menu-i" data-p="${esc(r.p)}">${esc(r.n)}<small>${r.l?r.l+" नेता हैं":"नेता नहीं है"}</small></button>`).join("")}`,null);
+  $("#dlgBody").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{dlg.close();vsGo(b.dataset.p,"lead")});
+}
+/* one message, put on the page of every area of the seat */
+function vsNotice(ac,u){
+  const mine=me.name||"";
+  openDlg(`<h3>पूरी विधानसभा को सूचना</h3><p class="hint" style="margin:-.5rem 0 1rem">यह सूचना आपके ${u.length} इलाकों और उनके नीचे की सभी इकाइयों के पेज पर दिखेगी।</p><div class="fields"><label class="full">शीर्षक<input id="vnT" autocomplete="off" placeholder="जैसे: रविवार को बूथ बैठक"></label><label class="full">संदेश<textarea id="vnB" placeholder="तारीख, समय, जगह और क्या करना है"></textarea></label><label>प्राथमिकता<select id="vnU"><option value="0">सामान्य</option><option value="1">ज़रूरी</option></select></label>${mine?"":'<label class="full">भेजने वाले का नाम<input id="vnF"></label>'}</div>`,
+  async()=>{
+    const title=val("vnT"), body=val("vnB"), from=mine||val("vnF"); if(!title||!body){$("#dErr").textContent="शीर्षक और संदेश दोनों लिखें।";return false} if(!from){$("#dErr").textContent="भेजने वाले का नाम लिखें।";return false}
+    const nt={title,body,audience:"leaders",urgent:val("vnU")==="1",fromName:from,fromPost:mine?(me.post||""):"",unitName:"विधानसभा "+vsName(ac),unitType:"vs",at:Date.now(),by:viewerKey(),acks:{}};
+    for(let i=0;i<u.length;i+=100){const b=db.batch(); u.slice(i,i+100).forEach(x=>{const a=x.p.split("/"); b.set(db.collection("tree/"+a[a.length-2]+"/kids/"+a[a.length-1]+"/notices").doc(),nt)}); await b.commit()}
+    toast("सूचना "+u.length+" इलाकों में भेज दी");
+    setTimeout(()=>openDlg(`<h3>सूचना भेज दी गई</h3><p>चाहें तो यही संदेश WhatsApp पर भी भेजें।</p><a class="btn wa" href="${esc(waLink(noticeText(nt)))}" target="_blank" rel="noopener">WhatsApp पर भेजें</a>`,null),80);
+  },{saveLabel:"भेजें"});
+}
 /* ===================== Public home page (seen before login) ===================== */
 const SITE0={head:"हर बूथ से जुड़ा, एक संगठन",sub:"",hero:"",news:[],work:[],lead:[],dist:[],wa:"",fb:"",yt:""};
 let SITE=Object.assign({},SITE0), joinIntent=false, orgReady=null;
@@ -3033,7 +3250,7 @@ function epicRouteDialog(){
     if(!part) return err("भाग (बूथ) नंबर लिखें।");
     let ex=null; try{const d=await db.doc("epics/"+epic).get(); if(d.exists) ex=d.data()}catch(e){if(e&&e.code==="permission-denied") return err("यह वोटर ID पहले से किसी दूसरे इलाके में दर्ज है।"); throw e}
     if(ex&&ex.voterPath&&ex.st!=="shifted") return err("यह वोटर ID पहले से दर्ज है: "+ex.name+", "+(ex.where||"")+"। दोबारा नहीं जुड़ेगा।");
-    const all=(await boothUnits(+ac)).filter(u=>u.set.has(P)), L=all.filter(u=>demoMode||!me||!me.scope||u.path.split("/").includes(me.scope));
+    const all=(await boothUnits(+ac)).filter(u=>u.set.has(P)), L=all.filter(u=>demoMode||!me||!me.scope||u.path.split("/").some(x=>me.scopes.includes(x)));
     if(!L.length) return err(all.length?"बूथ "+part+" आपके क्षेत्र में नहीं है: "+all[0].name+"।":"बूथ "+part+" अभी किसी पंचायत या वार्ड से जुड़ा नहीं है। "+(canApprove()?"उस पंचायत में “बदलें”, या वार्ड में “वार्ड का नाम / विधानसभा” दबाकर बूथ नंबर एक बार भर दें।":"अपने एडमिन से उस पंचायत या वार्ड का बूथ नंबर भरवाएँ।"));
     if(L.length===1){setTimeout(()=>openForVoter(L[0].path,epic,part),60);return}
     $("#rRes").innerHTML=`<p style="margin:.8rem 0 .3rem"><b>यह बूथ ${L.length} जगह है। सही जगह चुनें:</b></p>`+L.map((u,i)=>`<button type="button" class="menu-i" data-r="${i}">${esc(u.name)}</button>`).join("");
@@ -3654,7 +3871,7 @@ async function exportVoters(){
   catch(e){if(e&&e.code!=="declined") toast("सूची नहीं उतरी: "+errMsg(e))}
 }
 
-window.addEventListener("hashchange",()=>{if(!demoMode&&!me){if(db&&authSeq) outPage();return}const h=stack.map(s=>s.id).join("/");if(db&&decodeURIComponent(location.hash.slice(1))!==h)openFromHash()});
+window.addEventListener("hashchange",()=>{if(!demoMode&&!me){if(db&&authSeq) outPage();return}const h=vsOn?"vs/"+vsOn:stack.map(s=>s.id).join("/");if(db&&decodeURIComponent(location.hash.slice(1))!==h)openFromHash()});
 boot();
 })();
 </script>

@@ -1,5 +1,5 @@
 rules_version = '2';
-// संगठन सेतु: सुरक्षा नियम, संस्करण 3 (27 दिसंबर 2026)
+// संगठन सेतु: सुरक्षा नियम, संस्करण 4 (2 जनवरी 2027)
 service cloud.firestore {
   match /databases/{database}/documents {
     function myId() {
@@ -22,7 +22,9 @@ service cloud.firestore {
     function isMember() { return signedIn() && exists(memberPath()) && notSuspended(); }
     function role() { return mem().role; }
     function scope() { return mem().get('scope', ''); }
-    function myPath() { return mem().get('scopePath', '').split('/'); }
+    // विधानसभा नेता के पास एक से ज़्यादा इलाके (scopes) होते हैं; ups उनके ऊपर की इकाइयाँ हैं
+    function areas() { return mem().get('scopes', [scope()]); }
+    function myPath() { return mem().get('ups', mem().get('scopePath', '').split('/')); }
     function isAdmin() { return isMember() && role() == 'admin'; }
     function isGlobalAdmin() { return isAdmin() && scope() == ''; }
     function canWrite() { return isMember() && role() in ['admin', 'editor']; }
@@ -30,15 +32,15 @@ service cloud.firestore {
     function isStateLevel() { return isMember() && scope() in ['', 'in', 'cg']; }
     function idx(id) { return /databases/$(database)/documents/nodeIndex/$(id); }
     function inArea(p, u) {
-      return scope() == '' || scope() == p || scope() == u
-        || (exists(idx(p)) && scope() in get(idx(p)).data.anc);
+      return scope() == '' || p in areas() || u in areas()
+        || (exists(idx(p)) && get(idx(p)).data.anc.hasAny(areas()));
     }
     function inPath(pth) {
-      return scope() == '' || (pth is string && scope() in pth.split('/'));
+      return scope() == '' || (pth is string && pth.split('/').hasAny(areas()));
     }
     function unitInArea(id) {
-      return scope() == '' || scope() == id
-        || (exists(idx(id)) && scope() in get(idx(id)).data.anc);
+      return scope() == '' || id in areas()
+        || (exists(idx(id)) && get(idx(id)).data.anc.hasAny(areas()));
     }
 
     // ---- सदस्य और अनुरोध: पूरी सूची सिर्फ़ राज्य एडमिन देखे ----
@@ -46,7 +48,8 @@ service cloud.firestore {
       return d.get('role', '') in ['editor', 'viewer']
         && d.get('scope', '') != '' && unitInArea(d.scope)
         && d.get('scopePath', '').split('/')[d.get('scopePath', '').split('/').size() - 1] == d.scope
-        && scope() in d.get('scopePath', '').split('/');
+        && !('scopes' in d) && !('ups' in d)
+        && d.get('scopePath', '').split('/').hasAny(areas());
     }
     match /members/{email} {
       allow list: if isGlobalAdmin();
@@ -76,6 +79,13 @@ service cloud.firestore {
       allow write: if isGlobalAdmin();
     }
 
+    // ---- विधानसभा: इलाके और नेता सिर्फ़ राज्य एडमिन तय करे; नेता अपनी ही देखे ----
+    match /vs/{ac} {
+      allow list: if isGlobalAdmin();
+      allow get: if isGlobalAdmin() || (isMember() && string(mem().get('vs', 0)) == ac);
+      allow write: if isGlobalAdmin();
+    }
+
     // ---- इकाइयाँ, नेता और सूचनाएँ: इकाई और नेता सिर्फ़ एडमिन बदले ----
     match /nodeIndex/{id} {
       allow read: if isMember();
@@ -84,7 +94,7 @@ service cloud.firestore {
             || (exists(idx(request.resource.data.anc[request.resource.data.anc.size() - 1]))
                 && get(idx(request.resource.data.anc[request.resource.data.anc.size() - 1])).data.anc
                      .concat([request.resource.data.anc[request.resource.data.anc.size() - 1]]) == request.resource.data.anc
-                && scope() in request.resource.data.anc));
+                && (id in areas() || request.resource.data.anc.hasAny(areas()))));
       allow update, delete: if isGlobalAdmin();
     }
     function validVoter(d) {
